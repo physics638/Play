@@ -2,7 +2,7 @@
 import { towerGoals } from "@/lib/special";
 import type { TowerGoal } from "@/lib/special";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Check, Clock3, Compass, DoorOpen, ExternalLink, Hash, Layers, Play, RotateCcw, Search, Shapes, Shuffle, Trophy, UserRound, UsersRound } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clock3, DoorOpen, Hash, Layers, Play, RotateCcw, Search, Shapes, Shuffle, Trophy, UserRound, UsersRound } from "lucide-react";
 import { CODE_ROUNDS, FENCE_MODES, GAMES, codeDeckProgression, fenceLabel, gameSetup, gameSizes, isGame } from "@/lib/game-catalog";
 import type { FenceMode, GameId } from "@/lib/game-catalog";
 import { BROADCAST_GAMES } from "@/lib/broadcast-games";
@@ -153,6 +153,7 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
     return ()=>window.removeEventListener("popstate",back);
   },[]);
   const trimmedQuery=query.trim().toLowerCase();
+  const showHarborCard=(!trimmedQuery||"항로".includes(trimmedQuery))&&(genreFilter==="전체"||genreFilter==="퍼즐")&&sizeFilter==="전체";
   const filteredCatalog=LOBBY_GAME_IDS.filter(id=>{
     const card=lobbyCard(id);
     if(!matchGenre(card.genre,genreFilter)||!matchSize(id,sizeFilter))return false;
@@ -183,13 +184,12 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
               </div>
             </button>;
           })}
-          {filteredCatalog.length===0&&<p className="catalog-empty">조건에 맞는 게임이 없어요. 검색어나 필터를 초기화해 보세요.</p>}
+          {showHarborCard&&<a className="catalog-item catalog-harbor" href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer">
+            <div className="catalog-thumb"><img src="/lobby/harbor.webp" alt="" loading="lazy"/></div>
+            <div className="catalog-item-body catalog-harbor-body"><strong>항로</strong></div>
+          </a>}
+          {filteredCatalog.length===0&&!showHarborCard&&<p className="catalog-empty">조건에 맞는 게임이 없어요. 검색어나 필터를 초기화해 보세요.</p>}
         </div>
-        <a className="harbor-promo" href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer">
-          <Compass size={22}/>
-          <div><strong>항로</strong><span>섬과 섬 사이 항로를 교환해 화물을 옮기는 항해 퍼즐</span></div>
-          <ExternalLink size={16} aria-hidden="true"/>
-        </a>
       </div>
     </Dialog>}
     {(setupOpen||join)&&<Dialog cover={cover} title={join?"코드로 참가":pending?pending.name+" · 준비 중":info.name} close={closeCard}

@@ -40,7 +40,7 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
   return <header className="topbar"><div className="wrap nav"><button type="button" className="brand-button" onClick={leave} aria-label="play 로비"><Brand/></button>
     {inRoom&&<button className="nav-here" onClick={leave} aria-label="로비로 돌아가기"><LayoutGrid size={18}/></button>}
     <span style={{flex:1}}/>
-    <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><Compass size={17}/><span>항로</span></a>
+    <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer" className="nav-guide nav-pill nav-harbor"><Compass size={17}/><span>항로</span></a>
     <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><FileText size={17}/><span>PDF</span></a>
     {inRoom&&guide&&<button type="button" className="nav-guide" aria-label="게임 방법" title="게임 방법" onClick={guide}><BookOpen size={20}/></button>}
     <button type="button" aria-label="설정" aria-haspopup="dialog" className="nav-guide gear" onClick={()=>setSettings(true)}><Settings size={21}/></button>

@@ -151,9 +151,14 @@ body>main{flex:1 0 auto}
 /* No footer at bottom; all global links live cleanly in top header */
 .foot{display:none!important}
 .topbar .nav-pill{padding:7px 13px;gap:6px;font-size:13.5px;font-weight:750;text-decoration:none;white-space:nowrap}
+.topbar .nav-harbor{background:linear-gradient(135deg,#167b6d,#0f565d);color:#fffaf0;border:1px solid #0e4a4f;box-shadow:0 3px 0 #0a3b40,0 6px 16px #11535435;backdrop-filter:none;padding-inline:15px}
+.topbar .nav-harbor svg{color:#ffd978}
+.topbar .nav-harbor:hover{background:linear-gradient(135deg,#19897a,#12626a);color:#fff;transform:translateY(-1px)}
+.topbar .nav-harbor:active{transform:translateY(1px);box-shadow:0 1px 0 #0a3b40,0 3px 8px #11535430}
 @media(max-width:520px){
   .topbar .nav{gap:6px}
   .topbar .nav-pill{padding:5px 9px;gap:4px;font-size:12px;min-height:36px}
+  .topbar .nav-harbor{padding-inline:11px}
   .topbar .nav-pill svg{width:15px;height:15px}
 }
 
@@ -226,11 +231,10 @@ dialog.dialog:not(.game-cover)[open]{position:fixed;inset:0;margin:auto;overflow
 .catalog-item-body strong{font-size:14.5px;color:#163d37;letter-spacing:-.03em}
 .catalog-item-body span{font-size:11.5px;color:#54716b}
 .catalog-empty{grid-column:1/-1;text-align:center;padding:28px 12px;color:#4f6c66;font-size:13.5px}
-.harbor-promo{display:flex;align-items:center;gap:12px;padding:12px 15px;border-radius:14px;background:linear-gradient(110deg,#e4f4f1,#f3f8ef);border:1px solid #b8dcd2;color:#144d44;text-decoration:none}
-.harbor-promo:hover{border-color:#167160}
-.harbor-promo>div{flex:1;display:grid;gap:1px}
-.harbor-promo strong{font-size:14px}
-.harbor-promo span{font-size:12px;color:#3f6961}
+.catalog-harbor{border-color:#89c6bb;text-decoration:none}
+.catalog-harbor:hover{border-color:#0f6c62}
+.catalog-harbor-body{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 10px}
+.catalog-harbor-body strong{font-size:15.5px;color:#124d45;letter-spacing:-.03em}
 
 /* Setup modal polish: random nickname & 2-player badge */
 .nick-random{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#23675b;flex-shrink:0}
