@@ -1,0 +1,12 @@
+한국어 fastText 벡터 출처
+
+원본: fastText, Word vectors for 157 languages, Korean Common Crawl and Wikipedia vectors
+https://fasttext.cc/docs/en/crawl-vectors.html
+https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.ko.300.vec.gz
+Edouard Grave, Piotr Bojanowski, Prakhar Gupta, Armand Joulin, Tomas Mikolov,
+Learning Word Vectors for 157 Languages, LREC 2018.
+
+play는 원본의 한글 표기 150,000개를 골라 벡터를 정규화했습니다.
+주성분 분석으로 300차원을 64차원으로 줄이고 4비트 정수로 압축했습니다.
+이렇게 가공한 벡터 데이터는 원본과 같은 CC BY-SA 3.0 라이선스로 제공합니다.
+https://creativecommons.org/licenses/by-sa/3.0/
