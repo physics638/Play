@@ -21,7 +21,7 @@ type Props={game:GameId;upcoming:UpcomingId|null;fenceMode:FenceMode;setFenceMod
 
 export function Rulebook({game,fenceMode,slots=5,legacyCode=false,classicHeavy=false,close}:{game:GameId;fenceMode:FenceMode;slots?:number;legacyCode?:boolean;classicHeavy?:boolean;close:()=>void}) {
   if(isExtraGame(game))return <Dialog title={GAMES[game].name+" 규칙서"} close={close}>
-    <div className="rule-text"><h3><Shapes/>play 변형</h3><p>{GAMES[game].guide}</p>
+    <div className="rule-text"><h3><Shapes/>기본 규칙</h3><p>{GAMES[game].guide}</p>
     {game==="hidden-word"?<><h3><Trophy/>출제와 추리</h3><p>각자 두 번씩 출제합니다. 비밀 명사를 고르고 힌트를 입력하세요. 제출하는 즉시 단어와 유사도가 모두에게 보입니다. 95% 이상인 힌트가 나오면 곧바로 추리 단계로 넘어갑니다. 시도 5회나 2분을 다 쓰면 95% 이상인 시스템 힌트를 공개합니다. 다른 참가자는 동시에 답을 내고, 전원이 실패하면 출제자가 1차에 1점, 2차에 2점, 3차에 3점을 얻습니다. 1·2차에서 전원이 실패하면 다음 차수로 넘어갑니다. 세 차수에서 정답 점수는 차례대로 3·2·1점입니다. 한글 명사를 자유롭게 입력할 수 있습니다. 유사도 측정기에서도 게임과 같은 기준으로 단어를 비교할 수 있어요.</p></>
       :game==="color-link"?<><h3><Trophy/>2인 배치와 증명</h3><p>선공은 첫 수에 말 한 개만 놓습니다. 이후에는 한 차례에 서로 다른 색 말 두 개를 빈칸에 둡니다. 상대의 배치가 불가능해 보이면 선언하세요. 방금 둔 사람은 짝 없는 말까지 포함해 모든 선을 5분 안에 증명합니다. 선은 양 끝을 포함해 6칸 이상이고 서로 겹치면 안 됩니다. 판 모양은 십자·계단·고리·모래시계·쌍섬·마름모·육각형·열쇠구멍·빗살·물결을 돌아가며 사용합니다.</p><p>play 대전은 2점 선승이며, 더 놓을 수 없을 때 마지막 배치를 인정할 수도 있습니다. 혼자 연습에서는 처음부터 주어진 말들을 연결합니다.</p></>
       :game==="equation-traffic"?<><h3><Trophy/>서로 출제하고 추리</h3><p>각자 성립하는 9칸 등식을 비공개로 제출합니다. 출제가 끝나면 배정받은 상대의 등식을 맞힙니다. 추측은 허용된 숫자와 기호로 9칸을 채우면 됩니다. 초록부터 센 뒤 남은 개수만큼 노랑으로 표시합니다.</p><p>한 라운드에 최대 여섯 번 추측할 수 있습니다. 첫 시도에 성공하면 6점, 이후 한 번마다 점수가 1점씩 줄어요. 3인 이상에서는 상대를 라운드마다 바꿉니다. 혼자 연습에서는 자동 문제를 풉니다.</p></>
@@ -30,14 +30,13 @@ export function Rulebook({game,fenceMode,slots=5,legacyCode=false,classicHeavy=f
       :game==="card-janggi"?<><h3><Trophy/>행마 카드 순서 정하기</h3><p>각자 행마 카드 5장을 비공개로 배열합니다. 첫 배열에서 후공은 한 장을 빼고 4장만 놓습니다. 차례에는 맨 앞 카드로 말 하나를 옮기거나 카드를 버리고 넘깁니다. 두 사람의 카드가 모두 떨어지면 각자 5장씩 새로 배열합니다.</p><p>상대 장을 잡거나 내 장이 상대 장의 시작 칸에 도착하면 이깁니다. 양쪽의 맨 앞 행마 카드는 모두 공개됩니다. 36수 내에 승부가 나지 않으면 남은 말의 점수(장 8, 수비 2, 선봉 1)를 비교합니다. 동점은 무승부입니다.</p></>
       :game==="equation-tower"?<><h3><Trophy/>선착순 제안과 도전</h3><p>라운드마다 가장 먼저 이동 횟수를 제출한 사람이 최초 제안자가 됩니다. 나머지는 30초 안에 더 적은 횟수로 도전하거나 통과합니다. 방에서 10점 또는 15점 선승을 고릅니다. 가장 낮은 횟수의 도전자가 성공하면 2점, 최초 제안자는 더 적은 풀이가 증명됐으므로 1점을 잃습니다. 최초 제안자는 자기 횟수 안에 증명하면 1점을 얻고, 실패하거나 포기하면 1점을 잃습니다.</p></>
       :<><h3><Trophy/>3라운드 개인전</h3><p>2~6명이 같은 문제를 받습니다. 한 문제에 최대 세 번 답을 제출하고, 첫 시도부터 차례대로 3점, 2점, 1점을 얻습니다. 온라인에서는 한 라운드에 {gameSetup(game,3).seconds/60}분, 혼자 연습은 시간 제한이 없어요.</p></>}
-    <BroadcastGuide id={game}/></div></Dialog>;
+    </div></Dialog>;
   if(isWallGame(game))return <WallRules game={game} close={close}/>;
   if(game==="heavy13")return <HeavyRulebook close={close} classic={classicHeavy}/>;
   if(game==="symmetry")return <Dialog title="대칭 퍼즐 규칙서" close={close}><div className="rule-text">
     <h3><Shapes/>반으로 접어 겹치는 모양</h3><p>모든 조각을 사용해 하나의 도형을 만드세요. 조각은 겹칠 수 없고 변끼리 이어져야 해요. 완성한 도형 전체가 가로, 세로 또는 대각선으로 접었을 때 겹치면 정답입니다. 조각의 색과 안쪽 경계는 자유예요.</p>
     <h3><RotateCcw/>옮기고 돌리기</h3><p>조각을 끌어 놓거나, 조각을 고르고 빈칸을 누르세요. ‘90° 회전’으로 방향을 바꿀 수 있어요. 조각 뒤집기는 없습니다. 놓은 조각도 다시 선택해서 옮기거나 꺼낼 수 있어요.</p>
     <h3><Trophy/>세 라운드 개인전</h3><p>조각 수는 3개, 4개, 5개로 늘어납니다. 한 방의 2~6명은 같은 조각으로 동시에 풀어요. 라운드당 4분 안에 첫 시도로 맞히면 3점, 두 번째는 2점, 세 번째는 1점입니다. 합계가 같으면 공동 순위예요. 혼자 연습은 시간 제한이 없어요.</p>
-    <div className="source-note">시즌 3 유배지의 대칭 퍼즐을 격자 조각으로 각색했어요.</div>
     </div></Dialog>;
   const code=game==="secret-code", setup=gameSetup(game,3,fenceMode);
   let progression = "라운드 순서대로 후보 카드는 "+codeDeckProgression+"장, 단서는 "+CODE_ROUNDS.map(r=>r.clues).join(" → ")+"개입니다. 모든 단서에 맞는 다섯 장을 고르세요.";
@@ -50,7 +49,6 @@ export function Rulebook({game,fenceMode,slots=5,legacyCode=false,classicHeavy=f
     <h3><Clock3/>세 라운드</h3><p>{progression} 라운드마다 {code&&slots===4?2:setup.seconds/60}분, 제출 기회는 세 번입니다. 모두 풀이를 마치거나 시간이 지나면 정답이 공개됩니다. 혼자 연습할 때는 시간 제한이 없습니다.</p>
     <h3><Trophy/>점수와 순위</h3><p>첫 시도에 맞히면 3점, 두 번째는 2점, 세 번째는 1점입니다. 기회를 다 쓰거나 넘기거나 시간이 다 되면 0점입니다. 세 라운드의 합계가 가장 높은 사람이 우승하고, 동점이면 공동 순위입니다.</p>
     <h3><UsersRound/>3~6인 조정</h3><p>인원이 늘어도 모두 같은 문제를 동시에 풀고 같은 횟수만큼 제출합니다. 먼저 맞힌 사람이 있어도 남은 사람은 계속 풀 수 있습니다. 풀이 속도에는 추가 점수가 없습니다.</p>
-    <div className="source-note">시즌 3 유배지 퍼즐을 친구용 3라운드 개인전으로 각색했습니다.</div>
   </div></Dialog>;
 }
 
@@ -79,12 +77,9 @@ function FenceOptions({mode,change}:{mode:FenceMode;change:(next:FenceMode)=>voi
 function BroadcastGuide({id}:{id:LobbyGameId}) {
   const game = BROADCAST_GAMES[id];
   return <div className="broadcast-guide">
-    <p className="broadcast-match">{game.match}</p>
-    <h3>방송 규칙</h3>
+    <h3>게임 소개</h3>
     <p>{game.summary}</p>
     <ol>{game.rules.map(rule => <li key={rule}>{rule}</li>)}</ol>
-    {game.note && <p className="broadcast-note">{game.note}</p>}
-    <a href={game.source} target="_blank" rel="noreferrer">방송 규칙 출처 <ExternalLink size={14} aria-hidden="true"/></a>
   </div>;
 }
 const NICK_WORDS = ["항해사","명탐정","전략가","퍼즐러","책략가","여우","올빼미","수달","돌고래","펭귄"];
@@ -192,7 +187,7 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
         </div>
         <a className="harbor-promo" href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer">
           <Compass size={22}/>
-          <div><strong>항로 · PLAY</strong><span>섬과 섬 사이 항로를 교환해 화물을 옮기는 항해 퍼즐</span></div>
+          <div><strong>항로</strong><span>섬과 섬 사이 항로를 교환해 화물을 옮기는 항해 퍼즐</span></div>
           <ExternalLink size={16} aria-hidden="true"/>
         </a>
       </div>

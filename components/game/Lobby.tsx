@@ -40,6 +40,8 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
   return <header className="topbar"><div className="wrap nav"><button type="button" className="brand-button" onClick={leave} aria-label="play 로비"><Brand/></button>
     {inRoom&&<button className="nav-here" onClick={leave} aria-label="로비로 돌아가기"><LayoutGrid size={18}/></button>}
     <span style={{flex:1}}/>
+    <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><Compass size={17}/><span>항로</span></a>
+    <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><FileText size={17}/><span>PDF</span></a>
     {inRoom&&guide&&<button type="button" className="nav-guide" aria-label="게임 방법" title="게임 방법" onClick={guide}><BookOpen size={20}/></button>}
     <button type="button" aria-label="설정" aria-haspopup="dialog" className="nav-guide gear" onClick={()=>setSettings(true)}><Settings size={21}/></button>
     {settings&&<Dialog title="설정" close={()=>setSettings(false)}>
@@ -51,7 +53,7 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
           <Eye size={20}/><span>고대비 화면</span><span className="switch-state">{highContrast?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>
         </button>
         <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer"><FileText size={20}/>PDF 규칙서</a>
-        <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer"><Compass size={20}/>항로 · PLAY 열기 ↗</a>
+        <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer"><Compass size={20}/><span>항로</span></a>
       </div>
     </Dialog>}
     </div></header>;
@@ -65,22 +67,42 @@ export function Alert({ children }: { children: ReactNode }) {
 export type GameCover={image:string;origin?:DOMRect};
 export function Dialog({ title, close, children, cover, aside }: { cover?:GameCover; aside?:ReactNode; title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closingRef = useRef(false);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const dialog = ref.current;
     dialog?.showModal();
     const overflow = document.body.style.overflow; document.body.style.overflow = "hidden";
     return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
       dialog?.close(); document.body.style.overflow = overflow; previous?.focus();
     };
   }, []);
+  function requestClose() {
+    if (closingRef.current) return;
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!cover || reduced) { close(); return; }
+    closingRef.current = true;
+    setClosing(true);
+    closeTimer.current = setTimeout(() => { close(); }, 190);
+  }
   const origin=cover?.origin;
-  const entry=origin?{
+  const entry=origin&&typeof window!=="undefined"?{
+    "--cx":origin.x+"px",
+    "--cy":origin.y+"px",
+    "--cw":origin.width+"px",
+    "--ch":origin.height+"px",
+    "--dx":Math.max(-180,Math.min(180,origin.x+origin.width/2-window.innerWidth/2))+"px",
+    "--dy":Math.max(-120,Math.min(120,origin.y+origin.height/2-window.innerHeight/2))+"px"
+  } as CSSProperties:origin?{
     "--cx":origin.x+"px","--cy":origin.y+"px","--cw":origin.width+"px","--ch":origin.height+"px"
   } as CSSProperties:undefined;
-  return <dialog ref={ref} style={entry} className={cover?"dialog game-cover":"dialog"} aria-label={title} onCancel={event => { event.preventDefault(); close(); }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+  const classes = [cover ? "dialog game-cover" : "dialog", closing ? "closing" : ""].filter(Boolean).join(" ");
+  return <dialog ref={ref} style={entry} className={classes} aria-label={title} onCancel={event => { event.preventDefault(); requestClose(); }} onClick={e => { if (e.target === e.currentTarget) requestClose(); }}>
     {cover&&<div className="card-world" aria-hidden="true"><img alt="" draggable={false} src={cover.image}/></div>}
-    <div className="dialog-inner"><header><h2>{title}</h2>{aside}<button className="icon-btn" aria-label="닫기" onClick={close}><X size={20}/></button></header>{children}</div>
+    <div className="dialog-inner"><header><h2>{title}</h2>{aside}<button className="icon-btn" aria-label="닫기" onClick={requestClose}><X size={20}/></button></header>{children}</div>
   </dialog>;
 }
 export function HeavyRulebook({ close,classic=false }: { close: () => void; classic?:boolean }) {
@@ -98,16 +120,9 @@ export function HeavyRulebook({ close,classic=false }: { close: () => void; clas
   </div> : <div className="rule-text"><h3><UsersRound/>모든 자리의 조건을 같게</h3><p>인원이 늘면 받침대와 카드 수가 달라집니다. 한 방에서는 모두 같은 카드와 특수 칩을 받습니다. 첫 선은 무작위이고 이후 한 자리씩 돌아가서 누구나 정확히 두 번 선이 됩니다.</p>
   <div className="table-scroll"><table><thead><tr><th>인원</th><th>받침대</th><th>카드 / 라운드</th><th>특수 칩</th></tr></thead><tbody>{SIZES.map(n=><tr key={n}><th>{n}인</th><td>{profile(n).lanes}개</td><td>{n*2}장 / {n*2}R</td><td>각 {profile(n).chips}개</td></tr>)}</tbody></table></div>
   <details open><summary>인원별 숫자 카드</summary><div className="hands-guide">{SIZES.map(n=><div key={n}><b>{n}인</b><span>{profile(n).hand.join(" · ")}</span></div>)}</div></details>
-  <h3><CircleDot/>친구용 조정</h3><p>13은 방송판에서 정한 한계 무게입니다. 이 버전의 모든 카드 구성은 평균 무게가 3이라 평균적인 바위 네 장은 12로 한계 바로 아래에 놓입니다. 여기서는 일반 받침대를 자유롭게 고르고, 레인보우·패스는 선택을 공개하기 전에 씁니다. 5~6인에서는 받침대를 하나 더 열어 한곳에 선택이 지나치게 몰리는 상황을 줄였습니다.</p>
-  </div>}<div className="source-note">원작 〈데블스 플랜: 데드 어게인〉 첫 감옥 매치 · 비공식 팬 게임 <a href="https://www.netflix.com/TheDevilsPlan" target="_blank" rel="noreferrer">작품 보기 ↗</a></div></Dialog>;
+  <h3><CircleDot/>카드와 받침대 구성</h3><p>모든 인원 구성의 카드는 평균 무게가 3이라 바위 네 장이 평균 12로 한계 무게 13 바로 아래에 놓입니다. 일반 받침대를 자유롭게 고르고, 레인보우·패스 칩은 선택을 공개하기 전에 씁니다. 5~6인에서는 받침대를 하나 더 열어 선택이 한곳에 몰리는 상황을 줄였습니다.</p>
+  </div>}</Dialog>;
 }
 export function Footer() {
-  return <footer className="wrap foot">
-    <span className="foot-brand"><Play size={12} fill="currentColor"/>play</span>
-    <nav className="foot-links" aria-label="사이트 링크">
-      <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer">PDF 규칙서</a>
-      <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer">항로 · PLAY ↗</a>
-    </nav>
-    <span className="foot-credit">〈데블스 플랜〉 비공식 팬 게임</span>
-  </footer>;
+  return null;
 }

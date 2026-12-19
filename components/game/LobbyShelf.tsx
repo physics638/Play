@@ -49,7 +49,7 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,browse}:{
      const info=lobbyCard(id), soon=!isGame(id);
      return <button type="button" key={id} className={"deck-card"+(soon?" upcoming":"")} aria-label={info.name+(soon?" · 준비 중":"")} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
       style={{"--offset":d,"--lift":Math.abs(d),"--tone":palettes[LOBBY_GAME_IDS.indexOf(id)%palettes.length],zIndex:9-Math.abs(d)} as CSSProperties}
-      aria-haspopup="dialog" onClick={event=>{if(!cancel.current)activate(id,event.currentTarget.getBoundingClientRect())}}>
+      aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;if(d!==0){select(id);return;}activate(id,event.currentTarget.getBoundingClientRect())}}>
        <span className="suit"><Sparkle size={16} fill="currentColor"/> {info.genre}</span>
        <img src={info.image} draggable="false" alt="" loading="eager" decoding="async" />
        {soon&&<span className="soon-badge"><Clock3 size={13}/>COMING SOON</span>}

@@ -148,23 +148,29 @@ body .game-main{--ink:#163d39;--quiet:#49675f;--muted:#435f59;--line:#b6d2c9;--a
 body{display:flex;flex-direction:column;min-height:100svh}
 body>main{flex:1 0 auto}
 
-/* Compact visible footer */
-.foot{display:flex!important;position:relative;z-index:2;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;border-top:1px solid #b5d5c89c;margin-top:auto;padding:10px 0 13px;color:#3a5d56;font-size:12px}
-.foot .foot-brand{display:inline-flex;align-items:center;gap:5px;font:750 12px Inter,Arial,sans-serif;letter-spacing:-.02em;color:#27524a}
-.foot-links{display:inline-flex;align-items:center;gap:14px}
-.foot-links a{color:#1b5f51;font-weight:700;text-decoration:none}
-.foot-links a:hover{text-decoration:underline}
-.foot-credit{color:#496b64;font-size:11.5px}
+/* No footer at bottom; all global links live cleanly in top header */
+.foot{display:none!important}
+.topbar .nav-pill{padding:7px 13px;gap:6px;font-size:13.5px;font-weight:750;text-decoration:none;white-space:nowrap}
+@media(max-width:520px){
+  .topbar .nav{gap:6px}
+  .topbar .nav-pill{padding:5px 9px;gap:4px;font-size:12px;min-height:36px}
+  .topbar .nav-pill svg{width:15px;height:15px}
+}
 
 /* Lobby fits inside 1280x800 cleanly with zero unwanted vertical scroll */
 @media(min-width:801px){
-  .night-lobby{--card:min(22.5vw,36svh,310px);min-height:calc(100svh - 126px);padding:0 0 8px;justify-content:center}
+  .night-lobby{--card:min(24vw,39svh,336px);min-height:calc(100svh - 78px);padding:0 0 18px;justify-content:center}
   .carousel{padding:8px 0 6px}
   .fan{height:calc(var(--card)*1.46 + 34px);width:min(96%,1260px)}
 }
 
-/* Carousel transition stability, arrow separation, pip tooltips, upcoming badge */
+/* Smooth tactile card transitions & hover/press response */
+.deck-card{transition:transform .48s cubic-bezier(.22,1,.36,1),translate .26s cubic-bezier(.22,1,.36,1),scale .16s ease,box-shadow .28s ease,filter .28s ease,opacity .24s ease}
 .deck-card:not([aria-hidden=true]){opacity:1;visibility:visible;will-change:transform}
+.deck-card:not([aria-pressed=true]):hover{translate:0 -8px}
+.deck-card[aria-pressed=true]{transform:translateY(-2.5%) rotate(-.6deg)}
+.deck-card[aria-pressed=true]:hover{transform:translateY(-5%) rotate(0deg) scale(1.02)}
+.deck-card:active{scale:.985}
 .deck-card.upcoming img{filter:grayscale(.36) brightness(.94) contrast(.96)}
 .deck-card .soon-badge{position:absolute;top:15%;right:10%;display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:999px;background:#19443ce8;color:#ffefb8;font:800 9.5px/1.2 var(--mono);letter-spacing:.04em;box-shadow:0 2px 6px #0f2c2638;z-index:3}
 .pip-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;position:relative;z-index:10}
@@ -235,15 +241,43 @@ dialog.dialog:not(.game-cover)[open]{position:fixed;inset:0;margin:auto;overflow
 .waiting-guide p{line-height:1.55;margin:0}
 .waiting-guide .text-btn{justify-self:start;color:#156252;font-weight:750;padding:2px 0}
 
-/* Desktop setup modal: crisp opaque 50/50 split card (no peeking edges or artwork bleed-through) */
+/* Synchronized open/close animations for card -> setup dialog */
+@keyframes backdropFade{from{opacity:0}to{opacity:1}}
+@keyframes backdropOut{from{opacity:1}to{opacity:0}}
+@keyframes splitOpen{from{opacity:0;transform:translate3d(var(--dx,0px),calc(var(--dy,16px) + 18px),0) scale(.86)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes splitClose{from{opacity:1;transform:translate3d(0,0,0) scale(1)}to{opacity:0;transform:translate3d(var(--dx,0px),calc(var(--dy,12px) + 10px),0) scale(.92)}}
+@keyframes artSettle{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes panelReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mobileCoverIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+@keyframes mobileCoverOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.04)}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+@keyframes sheetDown{from{opacity:1;transform:none}to{opacity:0;transform:translateY(36px)}}
+
+/* Desktop setup modal: crisp opaque 50/50 split card with smooth card-origin animation */
 @media(min-width:801px){
-  dialog.dialog.game-cover[open]{position:fixed;inset:0;margin:auto;width:min(880px,92vw);height:auto;max-height:min(640px,88dvh);display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:stretch;justify-content:stretch;padding:0;border-radius:28px;overflow:hidden;background:#fffef9;box-shadow:0 28px 72px #133b354a}
-  .game-cover::backdrop{background:#14383266;backdrop-filter:blur(10px)}
+  dialog.dialog.game-cover[open]{position:fixed;inset:0;margin:auto;width:min(880px,92vw);height:auto;max-height:min(640px,88dvh);display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:stretch;justify-content:stretch;padding:0;border-radius:28px;overflow:hidden;background:#fffef9;box-shadow:0 28px 72px #133b354a;animation:splitOpen .36s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+  dialog.dialog.game-cover.closing{animation:splitClose .19s cubic-bezier(.4,0,1,1) forwards}
+  .game-cover::backdrop{background:#14383266;backdrop-filter:blur(10px);animation:backdropFade .24s ease-out both}
+  .game-cover.closing::backdrop{animation:backdropOut .19s ease-in forwards}
   .game-cover>.card-world{position:relative;inset:auto;z-index:auto;width:100%;height:100%;min-height:440px;animation:none}
-  .game-cover>.card-world img{width:100%;height:100%;object-fit:cover;animation:none}
+  .game-cover>.card-world img{width:100%;height:100%;object-fit:cover;animation:artSettle .48s cubic-bezier(.22,1,.36,1) both}
   .game-cover>.card-world:after{background:linear-gradient(180deg,transparent 72%,#10322c26)}
   .game-cover>.dialog-inner{width:100%;max-width:none;margin:0;border:0;border-radius:0;background:#fffef9;backdrop-filter:none;box-shadow:none;padding:30px 32px;overflow:auto;animation:none;display:flex;flex-direction:column;justify-content:center}
+  .game-cover>.dialog-inner>*{animation:panelReveal .3s .06s cubic-bezier(.22,1,.36,1) both}
   .game-cover>.dialog-inner .setup-panel{width:100%}
+}
+@media(max-width:800px){
+  .game-cover .card-world{animation:mobileCoverIn .32s cubic-bezier(.22,1,.36,1) both}
+  .game-cover.closing .card-world{animation:mobileCoverOut .19s ease-in forwards}
+  .game-cover .card-world img{animation:none}
+  .game-cover>.dialog-inner{animation:sheetUp .34s cubic-bezier(.22,1,.36,1) both}
+  .game-cover.closing>.dialog-inner{animation:sheetDown .19s ease-in forwards}
+  .game-cover::backdrop{animation:backdropFade .22s ease-out both}
+  .game-cover.closing::backdrop{animation:backdropOut .19s ease-in forwards}
+}
+@media(prefers-reduced-motion:reduce){
+  dialog.dialog.game-cover[open],dialog.dialog.game-cover.closing,.game-cover::backdrop,.game-cover.closing::backdrop,.game-cover>.card-world,.game-cover>.card-world img,.game-cover>.dialog-inner,.game-cover>.dialog-inner>*{animation:none!important}
+  .deck-card{transition:none!important}
 }
 
 /* Desktop 2-column in-game layout so boards & submit controls stay above the 800px fold */

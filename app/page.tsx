@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Clock3, LoaderCircle } from "lucide-react";
-import { Dialog, Footer, Header } from "@/components/game/Lobby";
+import { Dialog, Header } from "@/components/game/Lobby";
 import { Lobby, Rulebook } from "@/components/game/GameLobby";
 import type { Entry } from "@/components/game/GameLobby";
 import { CODE_ROUNDS, DEFAULT_FENCE, fitSize, GAMES, isFenceMode, isGame } from "@/lib/game-catalog";
@@ -263,7 +263,7 @@ export default function Home() {
     {view?<Table key={view.code+"-"+view.matchId+"-"+view.round} view={view} practice={isPractice} busy={busy} error={error||connection} clockOffset={offset.current} seconds={Math.max(0,Math.ceil((view.until-now)/1000))} run={act} exit={askLeave} copy={copy} guide={()=>setGuide(true)}/>
     :session&&!connection?<main className="wrap restoring"><LoaderCircle className="spin"/>내 자리로 돌아가는 중…</main>
     :<Lobby game={game} upcoming={upcoming} fenceMode={fenceMode} setFenceMode={mode=>{setFenceMode(mode);save("fence-mode",String(mode));setError("");}} select={selectLobby} size={effectiveSize} setSize={n=>{setSize(n);save("size",String(n));}} clear={()=>setError("")} invited={invited} nickname={nickname} busy={busy} error={error||connection} onSubmit={enter} onGuide={()=>setGuide(true)} practice={startPractice} sharedResume={sharedMatch?.game===game?GAMES[game].name+" "+sharedMatch.size+"인 한 기기 대국":""} resumeShared={()=>{if(sharedMatch){visit("?table=shared&game="+sharedMatch.game);fromUrl();}}} resumeCode={resumeCode} resume={()=>{visit("?room="+resumeCode);fromUrl();}}/>}
-    <Footer/>{guide&&<Rulebook game={view?.game??game} fenceMode={view?.fenceMode??fenceMode} slots={view?.puzzle?.problem.kind==="secret-code"?view.puzzle.problem.slots??4:5} legacyCode={view?.puzzle?.problem.kind==="secret-code"&&view.puzzle.problem.cards.length!==CODE_ROUNDS[view.round-1]?.cards} classicHeavy={!!view&&view.phase!=="lobby"&&view.riskLane==null} close={()=>setGuide(false)}/>}
+    {guide&&<Rulebook game={view?.game??game} fenceMode={view?.fenceMode??fenceMode} slots={view?.puzzle?.problem.kind==="secret-code"?view.puzzle.problem.slots??4:5} legacyCode={view?.puzzle?.problem.kind==="secret-code"&&view.puzzle.problem.cards.length!==CODE_ROUNDS[view.round-1]?.cards} classicHeavy={!!view&&view.phase!=="lobby"&&view.riskLane==null} close={()=>setGuide(false)}/>}
     {leaving&&<Dialog title="게임 로비로 돌아갈까요?" close={()=>setLeaving(false)}><p className="confirm-text">{isPractice&&view?.wall?"방금 확정한 수까지 저장했어요. 같은 탭에서 대국을 이어갈 수 있어요.":isPractice||view?.solo?"이번 연습 게임을 종료합니다.":view?.phase==="lobby"?"내 자리가 비워집니다. 대기 중인 방장은 다음 참가자에게 넘어갑니다.":"같은 브라우저에서 초대 링크를 열면 이 자리로 돌아올 수 있어요."}</p><div className="dialog-actions"><button className="secondary" onClick={()=>setLeaving(false)}>계속 머물기</button><button className="primary" disabled={busy} onClick={leave}>로비로 돌아가기</button></div></Dialog>}
     {copyText&&<Dialog title="친구에게 공유하기" close={()=>setCopyText("")}><p className="confirm-text">아래 내용을 선택해 복사하세요.</p><input className="copy-value" readOnly value={copyText} onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()} autoFocus/></Dialog>}
     {toast&&<div role="status" className="toast">{upcoming?<Clock3 size={15}/>:<Check size={15}/>}{toast}</div>}
