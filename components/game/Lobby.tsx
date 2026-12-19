@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, CSSProperties } from "react";
-import { BookOpen, Compass, Eye, Play, CircleDot, Gauge, Layers, LayoutGrid, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
+import { ArrowUpRight, BookOpen, Compass, Eye, Play, CircleDot, Gauge, Layers, LayoutGrid, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
 import { profile, SIZES } from "@/lib/heavy13";
+import { ORIGINAL_GAMES } from "@/lib/original-catalog";
 
 export function Brand() {
   return <span className="brand"><span className="brand-mark" aria-hidden="true"><Play size={15} fill="currentColor" strokeWidth={1.3}/></span><span>play</span></span>;
@@ -11,6 +12,7 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
   const [sound,toggle]=useState(false);
   const [highContrast,setHighContrast]=useState(false);
   const [settings,setSettings]=useState(false);
+  const [originalsOpen,setOriginalsOpen]=useState(false);
   const ctx=useRef<AudioContext|null>(null);
   useEffect(()=>{
     try{
@@ -40,10 +42,25 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
   return <header className="topbar"><div className="wrap nav"><button type="button" className="brand-button" onClick={leave} aria-label="play 로비"><Brand/></button>
     {inRoom&&<button className="nav-here" onClick={leave} aria-label="로비로 돌아가기"><LayoutGrid size={18}/></button>}
     <span style={{flex:1}}/>
-    <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer" className="nav-guide nav-pill nav-harbor"><Compass size={17}/><span>항로</span></a>
+    <button type="button" className="nav-guide nav-pill nav-harbor" aria-haspopup="dialog" onClick={()=>setOriginalsOpen(true)}><Compass size={17}/><span>PLAY original</span></button>
     <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><FileText size={17}/><span>PDF</span></a>
     {inRoom&&guide&&<button type="button" className="nav-guide" aria-label="게임 방법" title="게임 방법" onClick={guide}><BookOpen size={20}/></button>}
     <button type="button" aria-label="설정" aria-haspopup="dialog" className="nav-guide gear" onClick={()=>setSettings(true)}><Settings size={21}/></button>
+    {originalsOpen&&<Dialog title="PLAY original" close={()=>setOriginalsOpen(false)}>
+      <div className="originals-modal">
+        <div className="originals-list">
+          {ORIGINAL_GAMES.map(item=><a key={item.id} className="original-card" href={item.href} target="_blank" rel="noreferrer">
+            <div className="original-art"><img src={item.image} alt=""/></div>
+            <div className="original-copy">
+              <strong>{item.name}</strong>
+              <p>{item.summary}</p>
+              <div className="original-modes">{item.modes.map(mode=><span key={mode}>{mode}</span>)}</div>
+              <span className="original-cta">플레이하기<ArrowUpRight size={15}/></span>
+            </div>
+          </a>)}
+        </div>
+      </div>
+    </Dialog>}
     {settings&&<Dialog title="설정" close={()=>setSettings(false)}>
       <div className="preferences">
         <button type="button" aria-label="소리" aria-pressed={sound} onClick={()=>{toggle(!sound);try{localStorage.setItem("play-audio",sound?"0":"1")}catch{}}}>

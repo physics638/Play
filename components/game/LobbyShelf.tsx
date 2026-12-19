@@ -1,12 +1,14 @@
 "use client";
 import { useRef, useEffect } from 'react';
 import type { CSSProperties } from 'react';
-import { ChevronLeft, ChevronRight, Users, Sparkle, LayoutGrid, Clock3 } from 'lucide-react';
-import { GAME_IDS, gameSizes, isGame } from '@/lib/game-catalog';
-import { LOBBY_GAME_IDS, UPCOMING_IDS, lobbyCard } from '@/lib/lobby-catalog';
+import { ChevronLeft, ChevronRight, Users, Sparkle, LayoutGrid, Clock3, Compass } from 'lucide-react';
+import { gameSizes, isGame } from '@/lib/game-catalog';
+import { LOBBY_GAME_IDS, lobbyCard } from '@/lib/lobby-catalog';
 import type { LobbyGameId } from '@/lib/lobby-catalog';
+import { ORIGINAL_GAMES } from '@/lib/original-catalog';
+import type { OriginalGame } from '@/lib/original-catalog';
 
-export type ShelfGroup = "all"|"ready"|"upcoming";
+export type ShelfGroup = "play" | "original";
 export const palettes=["#ec7746","#8478e7","#159e84","#448397","#83529d","#e8906e","#d34a72","#786cc3","#41a772"];
 export function countLabel(id:LobbyGameId){
   const sizes=isGame(id)?gameSizes(id):null;
@@ -17,22 +19,36 @@ let warmed=false;
 function warmCovers(){
   if(warmed||typeof window==="undefined")return;
   warmed=true;
-  for(const id of LOBBY_GAME_IDS){
-    const img=new Image();img.decoding="async";img.src=lobbyCard(id).image;
+  for(const src of [...LOBBY_GAME_IDS.map(id=>lobbyCard(id).image),...ORIGINAL_GAMES.map(g=>g.image)]){
+    const img=new Image();img.decoding="async";img.src=src;
     img.decode?.().catch(()=>{/* The visible <img> will retry. */});
   }
 }
-export function LobbyShelf({selected,select,group,changeGroup,activate,browse}:{selected:LobbyGameId;select:(id:LobbyGameId)=>void;group:ShelfGroup;changeGroup:(v:ShelfGroup)=>void;activate:(id:LobbyGameId,origin:DOMRect)=>void;browse:()=>void}){
- const ids:readonly LobbyGameId[]=group==="all"?LOBBY_GAME_IDS:group==="ready"?GAME_IDS:UPCOMING_IDS;
- const index=ids.indexOf(selected),total=ids.length;
+export function LobbyShelf({selected,select,group,changeGroup,activate,activateOriginal,browse}:{
+  selected:LobbyGameId;
+  select:(id:LobbyGameId)=>void;
+  group:ShelfGroup;
+  changeGroup:(v:ShelfGroup)=>void;
+  activate:(id:LobbyGameId,origin:DOMRect)=>void;
+  activateOriginal:(game:OriginalGame,origin:DOMRect)=>void;
+  browse:()=>void;
+}){
+ const isOriginal=group==="original";
+ const ids:readonly LobbyGameId[]=LOBBY_GAME_IDS;
+ const index=isOriginal?0:Math.max(0,ids.indexOf(selected));
+ const total=isOriginal?ORIGINAL_GAMES.length:ids.length;
  const swipe=useRef<number|null>(null),cancel=useRef(false);
- const turn=(by:number)=>select(ids[(index+total+by)%total]);
+ const turn=(by:number)=>{
+   if(isOriginal||total<=1)return;
+   select(ids[(index+total+by)%total]);
+ };
  useEffect(warmCovers,[]);
  useEffect(()=>{
    const key=(ev:KeyboardEvent)=>{
     if(document.querySelector("dialog[open]")||ev.metaKey||ev.ctrlKey||ev.altKey)return;
     const target=ev.target as HTMLElement|null;
     if(target?.closest("input,textarea,select"))return;
+    if(total<=1)return;
     if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();turn(ev.key==="ArrowLeft"?-1:1)}
    };
    document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key);
@@ -41,14 +57,23 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,browse}:{
    <div className="fan" aria-label="게임 선택" onTouchStart={e=>{swipe.current=e.touches[0].clientX;cancel.current=false}} onTouchEnd={e=>{
     if(swipe.current===null)return;
     const dx=e.changedTouches[0].clientX-swipe.current;
-    if(Math.abs(dx)>38){cancel.current=true;turn(dx>0?-1:1);setTimeout(()=>cancel.current=false,250)}
+    if(total>1&&Math.abs(dx)>38){cancel.current=true;turn(dx>0?-1:1);setTimeout(()=>cancel.current=false,250)}
     swipe.current=null;
    }}>
-   {ids.map((id,i)=>{
+   {isOriginal?ORIGINAL_GAMES.map((orig,i)=>{
+     const d=i-index;
+     return <button type="button" key={"orig-"+orig.id} className="deck-card original-deck-card" aria-label={orig.name+" · PLAY original"} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
+      style={{"--offset":d,"--lift":Math.abs(d),"--tone":orig.tone,zIndex:9-Math.abs(d)} as CSSProperties}
+      aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;activateOriginal(orig,event.currentTarget.getBoundingClientRect())}}>
+       <span className="suit"><Compass size={16}/> PLAY original</span>
+       <img src={orig.image} draggable="false" alt="" loading="eager" decoding="async" />
+       <strong>{orig.name}</strong><span className="stats"><Users size={15}/> {orig.players}</span><i/>
+     </button>;
+   }):ids.map((id,i)=>{
      let d=(i-index+total)%total;if(d>total/2)d-=total;
      const info=lobbyCard(id), soon=!isGame(id);
      return <button type="button" key={id} className={"deck-card"+(soon?" upcoming":"")} aria-label={info.name+(soon?" · 준비 중":"")} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
-      style={{"--offset":d,"--lift":Math.abs(d),"--tone":palettes[LOBBY_GAME_IDS.indexOf(id)%palettes.length],zIndex:9-Math.abs(d)} as CSSProperties}
+      style={{"--offset":d,"--lift":Math.abs(d),"--tone":palettes[i%palettes.length],zIndex:9-Math.abs(d)} as CSSProperties}
       aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;if(d!==0){select(id);return;}activate(id,event.currentTarget.getBoundingClientRect())}}>
        <span className="suit"><Sparkle size={16} fill="currentColor"/> {info.genre}</span>
        <img src={info.image} draggable="false" alt="" loading="eager" decoding="async" />
@@ -57,13 +82,15 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,browse}:{
      </button>
    })}
    </div>
-   <div className="pip-nav">
+   <div className={"pip-nav"+(total<=1?" single":"")} aria-hidden={total<=1}>
      {total>1&&<button type="button" className="step-back" onClick={()=>turn(-1)} aria-label="이전 게임"><ChevronLeft/></button>}
-     <div className="pip-line" aria-label="게임 바로 선택">{ids.map((id,i)=><button type="button" aria-label={lobbyCard(id).name+" 선택"} data-name={lobbyCard(id).name} aria-current={i===index} key={id} onClick={()=>select(id)}><i/></button>)}</div>
+     <div className="pip-line" aria-label="게임 바로 선택">{!isOriginal&&ids.map((id,i)=><button type="button" aria-label={lobbyCard(id).name+" 선택"} data-name={lobbyCard(id).name} aria-current={i===index} key={id} onClick={()=>select(id)}><i/></button>)}</div>
      {total>1&&<button type="button" className="step-forward" onClick={()=>turn(1)} aria-label="다음 게임"><ChevronRight/></button>}
    </div>
-   <div className="deck-filter">{(["all","ready","upcoming"] as const).map((g,i)=><button key={g} onClick={()=>changeGroup(g)} aria-pressed={group===g}>{["전체","플레이 가능","준비 중"][i]}</button>)}
-     <button type="button" className="browse-all" onClick={browse} aria-haspopup="dialog" title="모든 게임을 한눈에 보고 검색하기"><LayoutGrid size={15}/>모아 보기</button>
+   <div className="deck-filter">
+     <button type="button" onClick={()=>changeGroup("play")} aria-pressed={group==="play"}>PLAY</button>
+     <button type="button" onClick={()=>changeGroup("original")} aria-pressed={group==="original"}>PLAY original</button>
+     <button type="button" className="browse-all" onClick={browse} aria-haspopup="dialog" title="모든 게임을 한눈에 보고 검색하기"><LayoutGrid size={15}/>모아보기</button>
    </div>
  </div>;
 }

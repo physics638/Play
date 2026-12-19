@@ -2,14 +2,16 @@
 import { towerGoals } from "@/lib/special";
 import type { TowerGoal } from "@/lib/special";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Check, Clock3, DoorOpen, Hash, Layers, Play, RotateCcw, Search, Shapes, Shuffle, Trophy, UserRound, UsersRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, DoorOpen, Hash, Layers, Play, RotateCcw, Search, Shapes, Shuffle, Trophy, UserRound, UsersRound } from "lucide-react";
 import { CODE_ROUNDS, FENCE_MODES, GAMES, codeDeckProgression, fenceLabel, gameSetup, gameSizes, isGame } from "@/lib/game-catalog";
 import type { FenceMode, GameId } from "@/lib/game-catalog";
 import { BROADCAST_GAMES } from "@/lib/broadcast-games";
 import { LobbyShelf, countLabel, palettes } from "./LobbyShelf";
 import type { ShelfGroup } from "./LobbyShelf";
-import { LOBBY_GAME_IDS, UPCOMING_IDS, lobbyCard } from "@/lib/lobby-catalog";
+import { LOBBY_GAME_IDS, lobbyCard } from "@/lib/lobby-catalog";
 import type { LobbyGameId, UpcomingId } from "@/lib/lobby-catalog";
+import { ORIGINAL_GAMES } from "@/lib/original-catalog";
+import type { OriginalGame } from "@/lib/original-catalog";
 import { isExtraGame } from "@/lib/extra-games";
 import { isWallGame } from "@/lib/wall-go";
 import { WallRules } from "./WallRules";
@@ -125,15 +127,13 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
       setRecentIds((Array.isArray(parsed)?parsed:[]).filter((x):x is GameId=>isGame(x)).slice(0,4));
     }catch{setRecentIds([]);}
   },[catalogOpen]);
-  const [filter,setFilter]=useState<ShelfGroup>("all");
+  const [group,setGroup]=useState<ShelfGroup>("play");
   const [towerGoal,setTowerGoal]=useState<TowerGoal>(10);
-  const group = (filter === "ready" && upcoming) || (filter === "upcoming" && !upcoming) ? "all" : filter;
+  const [activeOriginal,setActiveOriginal]=useState<OriginalGame|null>(null);
   const selected = upcoming ?? game;
   const pending = upcoming ? lobbyCard(upcoming) : null;
   function changeGroup(next:ShelfGroup) {
-    setFilter(next);
-    if (next === "ready" && upcoming) select(game, false);
-    if (next === "upcoming" && !upcoming) select(UPCOMING_IDS[0], false);
+    setGroup(next);
   }
   const info=GAMES[game];
   const sizes=gameSizes(game);
@@ -144,16 +144,25 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
   const cover={image:lobbyCard(selected).image,origin};
   function openCard(id:LobbyGameId,bounds?:DOMRect){
     if(busy)return;
-    setOrigin(bounds);select(id,false);setJoin(false);setCatalogOpen(false);showSetup(true);clearAllErrors();
+    setOrigin(bounds);select(id,false);setActiveOriginal(null);setJoin(false);setCatalogOpen(false);showSetup(true);clearAllErrors();
+  }
+  function openOriginal(orig:OriginalGame,bounds?:DOMRect){
+    if(busy)return;
+    setOrigin(bounds);setActiveOriginal(orig);setJoin(false);setCatalogOpen(false);showSetup(false);clearAllErrors();
   }
   function closeCard(){setJoin(false);showSetup(false);clearAllErrors();}
   useEffect(()=>{
-    const back=()=>{showSetup(false);setJoin(false);setCatalogOpen(false);setOrigin(undefined)};
+    const back=()=>{showSetup(false);setJoin(false);setCatalogOpen(false);setActiveOriginal(null);setOrigin(undefined)};
     window.addEventListener("popstate",back);
     return ()=>window.removeEventListener("popstate",back);
   },[]);
   const trimmedQuery=query.trim().toLowerCase();
-  const showHarborCard=(!trimmedQuery||"항로".includes(trimmedQuery))&&(genreFilter==="전체"||genreFilter==="퍼즐")&&sizeFilter==="전체";
+  const filteredOriginals=ORIGINAL_GAMES.filter(orig=>{
+    if(!matchGenre(orig.genre,genreFilter))return false;
+    if(sizeFilter!=="전체"&&sizeFilter!=="2인"&&sizeFilter!=="3–4인")return false;
+    if(!trimmedQuery)return true;
+    return orig.name.toLowerCase().includes(trimmedQuery)||orig.genre.toLowerCase().includes(trimmedQuery)||orig.summary.toLowerCase().includes(trimmedQuery)||"original".includes(trimmedQuery);
+  });
   const filteredCatalog=LOBBY_GAME_IDS.filter(id=>{
     const card=lobbyCard(id);
     if(!matchGenre(card.genre,genreFilter)||!matchSize(id,sizeFilter))return false;
@@ -162,9 +171,9 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
     return card.name.toLowerCase().includes(trimmedQuery)||card.genre.toLowerCase().includes(trimmedQuery)||tagline.toLowerCase().includes(trimmedQuery);
   });
   return <main className={"night-lobby theme-"+selected}>
-    <LobbyShelf selected={selected} select={select} group={group} changeGroup={changeGroup} activate={openCard} browse={()=>{clearAllErrors();setCatalogOpen(true);}}/>
-    {!join&&!setupOpen&&<Alert>{error}</Alert>}
-    {catalogOpen&&<Dialog title="모든 게임 모아 보기" close={()=>setCatalogOpen(false)}>
+    <LobbyShelf selected={selected} select={select} group={group} changeGroup={changeGroup} activate={openCard} activateOriginal={openOriginal} browse={()=>{clearAllErrors();setCatalogOpen(true);}}/>
+    {!join&&!setupOpen&&!activeOriginal&&<Alert>{error}</Alert>}
+    {catalogOpen&&<Dialog title="모든 게임 모아보기" close={()=>setCatalogOpen(false)}>
       <div className="catalog-modal">
         <div className="input-wrap catalog-search"><Search size={16}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="게임 이름, 장르, 특징 검색" aria-label="게임 검색"/></div>
         <div className="catalog-chip-rows">
@@ -172,24 +181,39 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
           <div className="chip-row" role="group" aria-label="인원 필터">{SIZE_FILTERS.map(s=><button key={s} type="button" aria-pressed={sizeFilter===s} onClick={()=>setSizeFilter(s)}>{s}</button>)}</div>
         </div>
         {!trimmedQuery&&recentIds.length>0&&genreFilter==="전체"&&sizeFilter==="전체"&&<div className="catalog-recent"><strong>최근 플레이</strong><div>{recentIds.map(id=><button key={id} type="button" onClick={()=>openCard(id)}>{GAMES[id].name}</button>)}</div></div>}
-        <div className="catalog-grid">
-          {filteredCatalog.map(id=>{
-            const card=lobbyCard(id), soon=!isGame(id), tone=palettes[LOBBY_GAME_IDS.indexOf(id)%palettes.length];
-            return <button key={id} type="button" className={"catalog-item"+(soon?" upcoming":"")} onClick={()=>openCard(id)}>
-              <div className="catalog-thumb"><img src={card.image} alt="" loading="lazy"/>{soon&&<span>준비 중</span>}</div>
-              <div className="catalog-item-body">
-                <small style={{color:tone}}>{card.genre}</small>
-                <strong>{card.name}</strong>
-                <span>{countLabel(id)}</span>
-              </div>
-            </button>;
-          })}
-          {showHarborCard&&<a className="catalog-item catalog-harbor" href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer">
-            <div className="catalog-thumb"><img src="/lobby/harbor.webp" alt="" loading="lazy"/></div>
-            <div className="catalog-item-body catalog-harbor-body"><strong>항로</strong></div>
-          </a>}
-          {filteredCatalog.length===0&&!showHarborCard&&<p className="catalog-empty">조건에 맞는 게임이 없어요. 검색어나 필터를 초기화해 보세요.</p>}
-        </div>
+        {filteredOriginals.length>0&&<div className="catalog-section">
+          <div className="catalog-section-head"><span className="catalog-section-tag original">PLAY original</span></div>
+          <div className="catalog-grid">
+            {filteredOriginals.map(orig=><a key={orig.id} className="catalog-item catalog-harbor" href={orig.href} target="_blank" rel="noreferrer">
+              <div className="catalog-thumb"><img src={orig.image} alt="" loading="eager"/></div>
+              <div className="catalog-item-body catalog-harbor-body"><strong>{orig.name}</strong></div>
+            </a>)}
+          </div>
+        </div>}
+        {filteredCatalog.length>0&&<div className="catalog-section">
+          <div className="catalog-section-head"><span className="catalog-section-tag">PLAY</span><small>{filteredCatalog.length}</small></div>
+          <div className="catalog-grid">
+            {filteredCatalog.map(id=>{
+              const card=lobbyCard(id), soon=!isGame(id), tone=palettes[LOBBY_GAME_IDS.indexOf(id)%palettes.length];
+              return <button key={id} type="button" className={"catalog-item"+(soon?" upcoming":"")} onClick={()=>openCard(id)}>
+                <div className="catalog-thumb"><img src={card.image} alt="" loading="lazy"/>{soon&&<span>준비 중</span>}</div>
+                <div className="catalog-item-body">
+                  <small style={{color:tone}}>{card.genre}</small>
+                  <strong>{card.name}</strong>
+                  <span>{countLabel(id)}</span>
+                </div>
+              </button>;
+            })}
+          </div>
+        </div>}
+        {filteredOriginals.length===0&&filteredCatalog.length===0&&<p className="catalog-empty">조건에 맞는 게임이 없어요. 검색어나 필터를 초기화해 보세요.</p>}
+      </div>
+    </Dialog>}
+    {activeOriginal&&<Dialog cover={{image:activeOriginal.image,origin}} title={activeOriginal.name} close={()=>setActiveOriginal(null)}>
+      <div className="original-detail">
+        <p>{activeOriginal.summary}</p>
+        <div className="original-modes">{activeOriginal.modes.map(mode=><span key={mode}>{mode}</span>)}</div>
+        <a href={activeOriginal.href} target="_blank" rel="noreferrer" className="primary full original-play-link">{activeOriginal.name} 플레이하기<ArrowUpRight size={17}/></a>
       </div>
     </Dialog>}
     {(setupOpen||join)&&<Dialog cover={cover} title={join?"코드로 참가":pending?pending.name+" · 준비 중":info.name} close={closeCard}
