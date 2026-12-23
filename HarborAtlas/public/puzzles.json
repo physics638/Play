@@ -1,0 +1,2053 @@
+{
+ "daily": [
+  {
+   "name": "소나무섬 동쪽 부두",
+   "task": "turn",
+   "rows": [
+    "..#..",
+    "..r..",
+    ".^Wl.",
+    "...<.",
+    "#..#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     12
+    ],
+    "q": [
+     "RUDURRLR",
+     "ULRUL"
+    ],
+    "cargo": 0
+   },
+   "goal": 17,
+   "par": 6,
+   "id": "v3-d1",
+   "rules": 3
+  },
+  {
+   "name": "갈매기 여울",
+   "task": "push",
+   "rows": [
+    "#...#",
+    ".Qr..",
+    "...^.",
+    "..l..",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     10,
+     11,
+     15
+    ],
+    "q": [
+     "RUUD",
+     "",
+     "ULDRULR"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 20,
+   "par": 6,
+   "id": "v3-d2",
+   "rules": 3
+  },
+  {
+   "name": "방울곶 물목",
+   "task": "pilot",
+   "rows": [
+    ".#...",
+    ".d.r.",
+    "..#..",
+    ".^Cd.",
+    "#...#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     17
+    ],
+    "q": [
+     "UUDLRR",
+     "RRDLR"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 5,
+   "par": 7,
+   "id": "v3-d3",
+   "rules": 3
+  },
+  {
+   "name": "노을 환적장",
+   "task": "transfer",
+   "rows": [
+    "...#.",
+    ".>...",
+    "..t..",
+    "#T.l.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RDULULURR",
+     "RUUD"
+    ],
+    "cargo": 0
+   },
+   "goal": 2,
+   "par": 6,
+   "id": "v3-d4",
+   "rules": 3
+  },
+  {
+   "name": "두 등대 사이",
+   "task": "m",
+   "rows": [
+    "#...#",
+    "..n..",
+    "Ws#l.",
+    "..m..",
+    "#.#.#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     15,
+     10
+    ],
+    "q": [
+     "RLRLLU",
+     "RLURR"
+    ],
+    "cargo": 0
+   },
+   "goal": 16,
+   "par": 6,
+   "id": "v3-d5",
+   "rules": 3
+  },
+  {
+   "name": "반달섬 외항",
+   "task": "flip",
+   "rows": [
+    "..#..",
+    ".r...",
+    "..>..",
+    "#.C^.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16
+    ],
+    "q": [
+     "ULDUUL",
+     "UDRRU"
+    ],
+    "cargo": 0
+   },
+   "card": "flip",
+   "goal": 3,
+   "par": 8,
+   "id": "v3-d6",
+   "rules": 3
+  },
+  {
+   "name": "안개 낀 나루",
+   "task": "h",
+   "rows": [
+    "....#",
+    "..#..",
+    ".Sh.r",
+    ".^#..",
+    "..#.#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RLDRDLRLR",
+     "ULRU"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 1,
+   "par": 5,
+   "id": "v3-d7",
+   "rules": 3
+  },
+  {
+   "name": "바늘여의 협수로",
+   "task": "booked",
+   "rows": [
+    "...#.",
+    "..r..",
+    ".^...",
+    ".Ql..",
+    "#..#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     16,
+     17
+    ],
+    "q": [
+     "UULLRDR",
+     "LULUD"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 1,
+   "par": 5,
+   "id": "v3-d8",
+   "rules": 3
+  },
+  {
+   "name": "백사곶 서항",
+   "task": "tow",
+   "rows": [
+    ".#...",
+    "..l.#",
+    ".C.v.",
+    ".^...",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tow"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "liner"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     10,
+     16
+    ],
+    "q": [
+     "RUUUDU",
+     "",
+     "RRUDLULL"
+    ],
+    "cargo": 0
+   },
+   "goal": 19,
+   "par": 8,
+   "id": "v3-d9",
+   "rules": 3
+  },
+  {
+   "name": "새벽 종착항",
+   "task": "g",
+   "rows": [
+    "..#..",
+    "..#r.",
+    "W.g..",
+    "..p.<",
+    "#.>.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     15,
+     16,
+     10
+    ],
+    "q": [
+     "RDRUL",
+     "",
+     "RURRUD"
+    ],
+    "cargo": 2
+   },
+   "goal": 0,
+   "par": 8,
+   "id": "v3-d10",
+   "rules": 3
+  },
+  {
+   "name": "물총새 포구",
+   "task": "observe",
+   "rows": [
+    "....#",
+    "...l.",
+    "..o..",
+    ".>T..",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16
+    ],
+    "q": [
+     "UDLLRDLL",
+     "ULLRD"
+    ],
+    "cargo": 0
+   },
+   "law": "tug",
+   "goal": 22,
+   "par": 6,
+   "id": "v3-d11",
+   "rules": 3
+  },
+  {
+   "name": "파도등대 앞바다",
+   "task": "current",
+   "rows": [
+    "...#.",
+    ".#...",
+    "..^..",
+    ".lW#.",
+    "....."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tow"
+    },
+    {
+     "name": "C",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16,
+     15
+    ],
+    "q": [
+     "URDRURRUL",
+     "RLDUU",
+     "UUD"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 10,
+   "par": 7,
+   "id": "v3-d12",
+   "rules": 3
+  },
+  {
+   "name": "돌담섬 물길",
+   "task": "spin",
+   "rows": [
+    "#...#",
+    "..l..",
+    "..r..",
+    ".Y.^.",
+    "#..#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RRURLL",
+     "URDL"
+    ],
+    "cargo": 0
+   },
+   "card": "spin",
+   "goal": 14,
+   "par": 5,
+   "id": "v3-d13",
+   "rules": 3
+  },
+  {
+   "name": "은빛 모래톱",
+   "task": "barge",
+   "rows": [
+    ".#...",
+    ".r...",
+    "S.>..",
+    "..l..",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "liner"
+    }
+   ],
+   "start": {
+    "pos": [
+     10,
+     11,
+     15
+    ],
+    "q": [
+     "RDRUL",
+     "",
+     "URUULLDU"
+    ],
+    "cargo": 0
+   },
+   "moor": [
+    1,
+    13
+   ],
+   "goal": 5,
+   "par": 6,
+   "id": "v3-d14",
+   "rules": 3
+  },
+  {
+   "name": "기러기섬 나루",
+   "task": "pilot",
+   "rows": [
+    "..#..",
+    "Qd.r.",
+    "..t..",
+    ".^.d.",
+    "#...#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tow"
+    },
+    {
+     "name": "C",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     17,
+     16
+    ],
+    "q": [
+     "ULLU",
+     "RURRR",
+     "UULDL"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 13,
+   "par": 6,
+   "id": "v3-d15",
+   "rules": 3
+  },
+  {
+   "name": "해송곶 부잔교",
+   "task": "g",
+   "rows": [
+    "....#",
+    "..#..",
+    ".Cg..",
+    ".p.l.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tow"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     16,
+     15,
+     10
+    ],
+    "q": [
+     "RULDLDD",
+     "",
+     "RRURD"
+    ],
+    "cargo": 2
+   },
+   "goal": 5,
+   "par": 5,
+   "id": "v3-d16",
+   "rules": 3
+  },
+  {
+   "name": "솔개여의 밀물",
+   "task": "h",
+   "rows": [
+    "#.#..",
+    "..#..",
+    ".Yh.r",
+    ".^#..",
+    "....#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RURRUL",
+     "UUL"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 8,
+   "par": 6,
+   "id": "v3-d17",
+   "rules": 3
+  },
+  {
+   "name": "도요새뻘 뒷길",
+   "task": "booked",
+   "rows": [
+    "#..#.",
+    "..r..",
+    ".^C..",
+    "..l..",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     16,
+     17
+    ],
+    "q": [
+     "UDDURULLR",
+     "LRLUR"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 13,
+   "par": 7,
+   "id": "v3-d18",
+   "rules": 3
+  },
+  {
+   "name": "세 바위 항로",
+   "task": "tow",
+   "rows": [
+    "#....",
+    "..l.#",
+    ".W.v.",
+    ".^...",
+    ".#..."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tow"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     10,
+     16
+    ],
+    "q": [
+     "RLDLDUDD",
+     "",
+     "RURUL"
+    ],
+    "cargo": 0
+   },
+   "goal": 1,
+   "par": 5,
+   "id": "v3-d19",
+   "rules": 3
+  },
+  {
+   "name": "불빛이 닿는 만",
+   "task": "g",
+   "rows": [
+    "..#..",
+    "..#r.",
+    "Q.g..",
+    "..p.<",
+    "#.>.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     15,
+     16,
+     10
+    ],
+    "q": [
+     "RDLRU",
+     "",
+     "RLRURUD"
+    ],
+    "cargo": 2
+   },
+   "goal": 11,
+   "par": 6,
+   "id": "v3-d20",
+   "rules": 3
+  },
+  {
+   "name": "구름등대 북항",
+   "task": "observe",
+   "rows": [
+    "#...#",
+    "...l.",
+    "..o..",
+    ".>S..",
+    "....#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16
+    ],
+    "q": [
+     "URUDDRU",
+     "URL"
+    ],
+    "cargo": 0
+   },
+   "law": "cargo",
+   "goal": 23,
+   "par": 6,
+   "id": "v3-d21",
+   "rules": 3
+  },
+  {
+   "name": "보름달 나루",
+   "task": "current",
+   "rows": [
+    "...#.",
+    ".#...",
+    "..^..",
+    "Sl.#.",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tow"
+    },
+    {
+     "name": "C",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16,
+     15
+    ],
+    "q": [
+     "UULURRLD",
+     "RDLRL",
+     "UDLLD"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 11,
+   "par": 5,
+   "id": "v3-d22",
+   "rules": 3
+  },
+  {
+   "name": "산호여의 물굽이",
+   "task": "spin",
+   "rows": [
+    "#...#",
+    "..l..",
+    ".Cr..",
+    "...^.",
+    "#...#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RULRU",
+     "URL"
+    ],
+    "cargo": 0
+   },
+   "card": "spin",
+   "goal": 19,
+   "par": 6,
+   "id": "v3-d23",
+   "rules": 3
+  },
+  {
+   "name": "바람꽃 해협",
+   "task": "barge",
+   "rows": [
+    "#...#",
+    ".r...",
+    "Q.>..",
+    "..l..",
+    ".#..."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "liner"
+    }
+   ],
+   "start": {
+    "pos": [
+     10,
+     11,
+     15
+    ],
+    "q": [
+     "RLDUL",
+     "",
+     "RURDUUUD"
+    ],
+    "cargo": 0
+   },
+   "moor": [
+    1,
+    13
+   ],
+   "goal": 2,
+   "par": 7,
+   "id": "v3-d24",
+   "rules": 3
+  },
+  {
+   "name": "바깥섬 기항지",
+   "task": "pilot",
+   "rows": [
+    "...Y.",
+    ".d.r.",
+    "..t..",
+    ".^.d.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tow"
+    },
+    {
+     "name": "C",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     17,
+     16
+    ],
+    "q": [
+     "UULDRUUD",
+     "RDDULLR",
+     "UDLU"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 5,
+   "par": 5,
+   "id": "v3-d25",
+   "rules": 3
+  },
+  {
+   "name": "고요한 안개항",
+   "task": "g",
+   "rows": [
+    "..#..",
+    "..#..",
+    "C.g..",
+    ".p.l.",
+    "....#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tow"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     16,
+     15,
+     10
+    ],
+    "q": [
+     "RRDRUD",
+     "",
+     "RUURLRL"
+    ],
+    "cargo": 2
+   },
+   "goal": 23,
+   "par": 5,
+   "id": "v3-d26",
+   "rules": 3
+  },
+  {
+   "name": "자갈섬 동수로",
+   "task": "turn",
+   "rows": [
+    "#...#",
+    "..r..",
+    ".^Sl.",
+    "...<.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     12
+    ],
+    "q": [
+     "RULDRDUDR",
+     "UUUL"
+    ],
+    "cargo": 0
+   },
+   "goal": 16,
+   "par": 6,
+   "id": "v3-d27",
+   "rules": 3
+  },
+  {
+   "name": "달맞이 여울",
+   "task": "push",
+   "rows": [
+    "#...#",
+    "..r..",
+    "...^.",
+    "W.l..",
+    "#...#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "liner"
+    }
+   ],
+   "start": {
+    "pos": [
+     10,
+     11,
+     15
+    ],
+    "q": [
+     "RUUDU",
+     "",
+     "URUDDLUUL"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 8,
+   "par": 5,
+   "id": "v3-d28",
+   "rules": 3
+  },
+  {
+   "name": "큰바람 해협",
+   "task": "pilot",
+   "rows": [
+    "#....",
+    ".d.r.",
+    ".T#..",
+    ".^.d.",
+    ".#..."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     17
+    ],
+    "q": [
+     "URUDLUL",
+     "RDDL"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 2,
+   "par": 6,
+   "id": "v3-d29",
+   "rules": 3
+  },
+  {
+   "name": "푸른 지붕 선착장",
+   "task": "transfer",
+   "rows": [
+    "...#.",
+    ".>...",
+    "..t..",
+    "#W.l.",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RDDLLRDL",
+     "RUD"
+    ],
+    "cargo": 0
+   },
+   "goal": 19,
+   "par": 8,
+   "id": "v3-d30",
+   "rules": 3
+  },
+  {
+   "name": "조개등 서쪽 포구",
+   "task": "m",
+   "rows": [
+    "..#..",
+    "..n..",
+    "Cs#l.",
+    "..m..",
+    "#...#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     15,
+     10
+    ],
+    "q": [
+     "RRDUULD",
+     "RDLU"
+    ],
+    "cargo": 0
+   },
+   "goal": 6,
+   "par": 8,
+   "id": "v3-d31",
+   "rules": 3
+  },
+  {
+   "name": "흰고래 정박지",
+   "task": "flip",
+   "rows": [
+    "...#.",
+    ".r...",
+    "..>..",
+    "#T.^.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "liner"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16
+    ],
+    "q": [
+     "UUDLLDUDL",
+     "UUL"
+    ],
+    "cargo": 0
+   },
+   "card": "flip",
+   "goal": 13,
+   "par": 7,
+   "id": "v3-d32",
+   "rules": 3
+  }
+ ],
+ "practice": [
+  {
+   "id": "v3-p1",
+   "name": "항로 교환",
+   "rows": [
+    "..v",
+    ".^.",
+    "#.v"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     3,
+     0
+    ],
+    "q": [
+     "RULDU",
+     "RRDULL"
+    ],
+    "cargo": 0
+   },
+   "goal": 5,
+   "par": 2,
+   "rules": 3
+  },
+  {
+   "name": "해류와 회두장",
+   "task": "turn",
+   "rows": [
+    "#...#",
+    "..r..",
+    ".^.l.",
+    "...<.",
+    "#..#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     12
+    ],
+    "q": [
+     "RURR",
+     "UUDUD"
+    ],
+    "cargo": 0
+   },
+   "goal": 1,
+   "par": 3,
+   "id": "v3-p2",
+   "rules": 3
+  },
+  {
+   "name": "밀배와 부선",
+   "task": "push",
+   "rows": [
+    "#...#",
+    "..r..",
+    "...^.",
+    "..l..",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     10,
+     11,
+     15
+    ],
+    "q": [
+     "RURRD",
+     "",
+     "UDDL"
+    ],
+    "cargo": 0
+   },
+   "goal": 16,
+   "par": 3,
+   "id": "v3-p3",
+   "rules": 3
+  },
+  {
+   "name": "예인선과 부선",
+   "task": "tow",
+   "rows": [
+    "#....",
+    "..l.#",
+    "...v.",
+    ".^...",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tow"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     10,
+     16
+    ],
+    "q": [
+     "RLRDL",
+     "",
+     "RLRU"
+    ],
+    "cargo": 0
+   },
+   "goal": 17,
+   "par": 4,
+   "id": "v3-p4",
+   "rules": 3
+  },
+  {
+   "name": "화물 환적",
+   "task": "transfer",
+   "rows": [
+    "...#.",
+    ".>...",
+    "..t..",
+    "#..l.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RULULRU",
+     "RLR"
+    ],
+    "cargo": 0
+   },
+   "goal": 17,
+   "par": 3,
+   "id": "v3-p5",
+   "rules": 3
+  },
+  {
+   "name": "갑문 수위",
+   "task": "h",
+   "rows": [
+    "#.#..",
+    "..#..",
+    "..h.r",
+    ".^#..",
+    "..#.#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RLDR",
+     "UDRLL"
+    ],
+    "cargo": 0
+   },
+   "goal": 6,
+   "par": 3,
+   "id": "v3-p6",
+   "rules": 3
+  },
+  {
+   "name": "압력판 수문",
+   "task": "g",
+   "rows": [
+    "..#..",
+    "..#..",
+    "..g..",
+    "..p..",
+    "#...#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     15,
+     16,
+     10
+    ],
+    "q": [
+     "RLUR",
+     "",
+     "RRURLDU"
+    ],
+    "cargo": 2
+   },
+   "goal": 11,
+   "par": 4,
+   "id": "v3-p7",
+   "rules": 3
+  },
+  {
+   "name": "맞물린 수문",
+   "task": "m",
+   "rows": [
+    "..#..",
+    "..n..",
+    ".s#l.",
+    "..m..",
+    "#.#.#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     15,
+     10
+    ],
+    "q": [
+     "RRLL",
+     "RUL"
+    ],
+    "cargo": 0
+   },
+   "goal": 16,
+   "par": 4,
+   "id": "v3-p8",
+   "rules": 3
+  },
+  {
+   "name": "도선사 교대",
+   "task": "pilot",
+   "rows": [
+    "#....",
+    ".d.r.",
+    "..#..",
+    ".^.d.",
+    "#...#"
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     17
+    ],
+    "q": [
+     "URUU",
+     "RLLRU"
+    ],
+    "cargo": 0
+   },
+   "goal": 5,
+   "par": 4,
+   "id": "v3-p9",
+   "rules": 3
+  },
+  {
+   "name": "도선 예약",
+   "task": "booked",
+   "rows": [
+    "#..#.",
+    "..r..",
+    ".^...",
+    "..l..",
+    "#..#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     16,
+     17
+    ],
+    "q": [
+     "URLRRD",
+     "LLD"
+    ],
+    "cargo": 0
+   },
+   "booking": true,
+   "goal": 10,
+   "par": 3,
+   "id": "v3-p10",
+   "rules": 3
+  },
+  {
+   "name": "관측 부표",
+   "task": "observe",
+   "rows": [
+    "#...#",
+    "...l.",
+    "..o..",
+    ".>...",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16
+    ],
+    "q": [
+     "ULLDU",
+     "UDL"
+    ],
+    "cargo": 0
+   },
+   "law": "cargo",
+   "goal": 5,
+   "par": 3,
+   "id": "v3-p11",
+   "rules": 3
+  },
+  {
+   "name": "해류 반전",
+   "task": "flip",
+   "rows": [
+    "...#.",
+    ".r...",
+    "..>..",
+    "#..^.",
+    "..#.."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     17,
+     16
+    ],
+    "q": [
+     "UDUURR",
+     "ULR"
+    ],
+    "cargo": 0
+   },
+   "card": "flip",
+   "goal": 10,
+   "par": 3,
+   "id": "v3-p12",
+   "rules": 3
+  },
+  {
+   "name": "회두장 반전",
+   "task": "spin",
+   "rows": [
+    "#...#",
+    "..l..",
+    "..r..",
+    "...^.",
+    "#..#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "normal"
+    },
+    {
+     "name": "B",
+     "type": "tug"
+    }
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RUDUDRL",
+     "ULDLR"
+    ],
+    "cargo": 0
+   },
+   "card": "spin",
+   "goal": 6,
+   "par": 3,
+   "id": "v3-p13",
+   "rules": 3
+  },
+  {
+   "name": "부선 정박",
+   "task": "barge",
+   "rows": [
+    "#...#",
+    ".r...",
+    "..>..",
+    "..l..",
+    "...#."
+   ],
+   "ships": [
+    {
+     "name": "A",
+     "type": "tug"
+    },
+    {
+     "name": "B",
+     "type": "barge"
+    },
+    {
+     "name": "C",
+     "type": "normal"
+    }
+   ],
+   "start": {
+    "pos": [
+     10,
+     11,
+     15
+    ],
+    "q": [
+     "RUDRL",
+     "",
+     "UURLURL"
+    ],
+    "cargo": 0
+   },
+   "moor": [
+    1,
+    13
+   ],
+   "goal": 7,
+   "par": 5,
+   "id": "v3-p14",
+   "rules": 3
+  },
+  {
+   "name": "장거리 교환",
+   "task": "long",
+   "ships": [
+    {
+     "type": "normal",
+     "name": "A"
+    },
+    {
+     "type": "liner",
+     "name": "B"
+    }
+   ],
+   "rows": [
+    "#...#",
+    ".....",
+    ".....",
+    ".....",
+    "#...#"
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "DLUL",
+     "RRUDLLDR"
+    ],
+    "cargo": 0
+   },
+   "goal": 8,
+   "rules": 3,
+   "id": "v3-p15",
+   "par": 3
+  },
+  {
+   "name": "무역항 · 비대칭 교환",
+   "task": "trade",
+   "ships": [
+    {
+     "type": "normal",
+     "name": "A"
+    },
+    {
+     "type": "tug",
+     "name": "B"
+    }
+   ],
+   "rows": [
+    "#...#",
+    ".....",
+    ".....",
+    ".T...",
+    "#...#"
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "DLUL",
+     "RRULU"
+    ],
+    "cargo": 0
+   },
+   "goal": 8,
+   "rules": 3,
+   "id": "v3-p16",
+   "par": 3
+  },
+  {
+   "name": "조선소 · 추가",
+   "task": "extend",
+   "ships": [
+    {
+     "type": "tug",
+     "name": "A"
+    },
+    {
+     "type": "normal",
+     "name": "B"
+    }
+   ],
+   "rows": [
+    "#...#",
+    ".....",
+    "..Y..",
+    ".....",
+    "#...#"
+   ],
+   "start": {
+    "pos": [
+     12,
+     14
+    ],
+    "q": [
+     "URD",
+     "DULULL"
+    ],
+    "cargo": 0
+   },
+   "goal": 13,
+   "rules": 3,
+   "id": "v3-p17",
+   "par": 4
+  },
+  {
+   "name": "폐선장 · 제거",
+   "task": "trim",
+   "ships": [
+    {
+     "type": "tug",
+     "name": "A"
+    },
+    {
+     "type": "normal",
+     "name": "B"
+    }
+   ],
+   "rows": [
+    "#...#",
+    ".....",
+    "..S..",
+    ".....",
+    "#...#"
+   ],
+   "start": {
+    "pos": [
+     12,
+     10
+    ],
+    "q": [
+     "DRR",
+     "LUDRR"
+    ],
+    "cargo": 0
+   },
+   "goal": 14,
+   "rules": 3,
+   "id": "v3-p18",
+   "par": 3
+  },
+  {
+   "name": "대형 부두 · 일괄 교환",
+   "task": "wide",
+   "ships": [
+    {
+     "type": "normal",
+     "name": "A"
+    },
+    {
+     "type": "tow",
+     "name": "B"
+    }
+   ],
+   "rows": [
+    "#...#",
+    ".....",
+    ".W...",
+    ".....",
+    "#...#"
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "DUUL",
+     "RRUDLL"
+    ],
+    "cargo": 0
+   },
+   "goal": 8,
+   "rules": 3,
+   "id": "v3-p19",
+   "par": 3
+  },
+  {
+   "name": "복제 부표",
+   "task": "copy",
+   "ships": [
+    {
+     "type": "normal",
+     "name": "A"
+    },
+    {
+     "type": "tug",
+     "name": "B"
+    }
+   ],
+   "rows": [
+    "#...#",
+    ".....",
+    "..C..",
+    ".....",
+    "#...#"
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RRUL",
+     "UULLD"
+    ],
+    "cargo": 0
+   },
+   "goal": 8,
+   "rules": 3,
+   "id": "v3-p20",
+   "par": 3
+  },
+  {
+   "name": "검역소 · 교환 잠금",
+   "task": "release",
+   "ships": [
+    {
+     "type": "normal",
+     "name": "A"
+    },
+    {
+     "type": "tug",
+     "name": "B"
+    }
+   ],
+   "rows": [
+    "#...#",
+    ".....",
+    ".Q...",
+    ".....",
+    "#...#"
+   ],
+   "start": {
+    "pos": [
+     11,
+     16
+    ],
+    "q": [
+     "RULD",
+     "RLDUU"
+    ],
+    "cargo": 0
+   },
+   "goal": 7,
+   "rules": 3,
+   "id": "v3-p21",
+   "par": 2
+  }
+ ]
+}

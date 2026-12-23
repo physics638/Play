@@ -1,0 +1,78 @@
+*{box-sizing:border-box}body{margin:0;background:#f7f5ec;color:#203d3c;font:16px/1.55 "DM Sans","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}button,input,select,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{border:none;background:none}button:disabled{opacity:.45;cursor:not-allowed}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #aa4831;outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25;letter-spacing:-.055em}h1{font:800 clamp(2.4rem,4.7vw,3.9rem)/1.15 "Noto Serif CJK KR","AppleMyungjo",Georgia,serif;letter-spacing:-.09em}h2{font-size:1.2rem}p{line-height:1.65}.icon{display:inline-block;vertical-align:middle;margin-right:.4em;color:#ad5238;font-size:1.15em;line-height:1}main,nav{max-width:1220px;padding:0 42px;margin:auto}main{padding-bottom:48px}.top{background:#fcfaf3;border-bottom:1px solid #c8d1c2}.top nav{height:65px;display:flex;align-items:center;gap:48px}.brand{display:flex;align-items:center;gap:6px;font:bold 1.6rem Georgia,"AppleMyungjo",serif;letter-spacing:-.05em}.brand .icon{font:2.1rem Georgia;margin:0 3px 0 0}.brand small{font:800 .67rem system-ui;letter-spacing:.15em;border-left:1px solid #a8b8a9;margin-left:4px;padding-left:10px;color:#63776d}.modes,.tools{display:flex;align-items:center;gap:5px}.modes a,.tools a,.tools button{font-size:.93rem;font-weight:650;padding:7px 13px;border-radius:5px;color:#53665b}.modes .current,.tools .current,.chips .on{background:#e2ebdd;color:#244f44}.tools{margin-left:auto}.tools a,.tools button{font-size:.86rem}.mast{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:154px;padding:17px 5px 15px 0}.mast h1,.designhead h1{margin:5px 0 8px}.mast p,.designhead p{color:#52695e}.art{width:210px;line-height:0}.art svg{width:100%}.kicker{display:flex;align-items:center;gap:8px;font-size:.74rem;letter-spacing:.14em;font-weight:750;color:#95614a}.kicker i{width:24px;height:2px;background:#b45a3e}.bar,.row,.under,.turnbar,.mapcard header,.mapcard footer{display:flex;align-items:center;gap:10px;justify-content:space-between}.bar{padding:9px 0;margin:0 0 15px;border-block:1px solid #bcc9b9}.bar strong,.bar b,.bar select{font-size:.87rem}.bar select,form select,.actions select{border:1px solid #b8c8b7;background:#fdfbf3;border-radius:5px;padding:5px 9px}.gamegrid{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(300px,1fr);grid-template-rows:auto 1fr;gap:14px 22px;align-items:start}.mapcol{grid-area:1/1/3/2;min-width:0}.mission{grid-area:1/2}.console{grid-area:2/2}.mapcard,.panel,.mission,.intro{border:1px solid #c6d0bf;background:#fffdf5;border-radius:9px;overflow:hidden}.mapcard header{padding:12px 17px}.mapcard header h2{font-family:"Noto Serif CJK KR",Georgia,serif}.mapcard header .icon{color:#598379}.mapcard header small{font-family:ui-monospace,monospace;color:#5c7465}.mapborder{padding:7px;background:repeating-linear-gradient(135deg,#9ab8a4 0 3px,#b4cdb8 3px 7px);border-block:1px solid #9cb6a5}#chart,#recordmap{line-height:0}.mapcard footer{justify-content:start;gap:16px;padding:7px 14px;background:#f5f5e9;font-size:.8rem;color:#506556}.mapcard footer .link{margin-left:auto}.line,.dots{width:20px;border-top:2px solid #b35434;display:inline-block;vertical-align:middle;margin-right:4px}.dots{border-top:2px dashed #398181}.panel{padding:17px 20px}.panel>p,.intro p{margin:9px 0}.mission{position:relative;isolation:isolate;overflow:hidden;padding:18px 22px;background:#254e48;border-color:#214c45;color:#fff7df}.mission:after{content:"";position:absolute;z-index:-1;right:-55px;top:-45px;width:190px;height:200px;background:repeating-radial-gradient(ellipse at 100% 0%,transparent 0 7px,#b7c99d44 8px 8.6px,transparent 9px 14px);transform:rotate(19deg)}.mission small,.mission .icon{color:#ebcb8a;font-size:.86rem}.mission h2{font-size:clamp(1.35rem,2.4vw,1.8rem);margin:6px 0 13px}.mission p{margin:4px 0;color:#e5ead8;font-size:.91rem}.mission p i{display:inline-block;height:13px;border-left:1px solid #96ab8a;margin:0 13px;vertical-align:middle}.controls{padding:0}.controls h2{padding:16px 18px 11px}.fleet{padding:0 16px 15px;display:grid;gap:7px}.shiprow{width:100%;border:1px solid #d0d5c6;background:#f8f7ef;border-radius:6px;display:flex;align-items:center;gap:11px;padding:8px 11px;text-align:left}.shiprow.selected{border-color:#b95f3c;background:#fbefdf;box-shadow:inset 0 0 0 1px #b95f3c44}.token{font:700 1.04rem Georgia;width:32px;height:32px;display:grid;place-items:center;border:2px solid #fff1d3;border-radius:100%;outline:1px solid #bab394;background:#ad5136;color:white}.t1{background:#356f76}.t2{background:#706b53}.shipname{display:grid}.shipname b{font-size:.9rem}.shipname small{font-size:.77rem;color:#5d6e60}.queue{display:flex;gap:5px;margin-left:auto}.queue i{font:700 1.13rem/1 system-ui;display:grid;place-items:center;width:30px;height:29px;border:1px solid #c6d0bd;background:#fbfaf1;color:#54694f;border-radius:4px}.queue .first{background:#e4ead9;border-color:#a2b999}.selected .queue .first{background:#f3d4b3;border-color:#d69f73;color:#814024}.actions{padding:12px 17px;border-top:1px solid #d4dacb}.actions .row{font-size:.87rem}.actions label,.end label{font-size:.81rem;color:#456652}.actions input,.end input{accent-color:#28684e;vertical-align:middle}.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.chips button,.outline{background:#f7f7ed;color:#3b5749;border:1px solid #c4cebc;border-radius:5px;padding:6px 10px;font-size:.87rem;font-weight:650}.chips .on{border-color:#658c75}.hint,.actions p,#readback{font-size:.85rem;color:#5d705d;margin:8px 0}.primary,.outline{padding:9px 14px;border-radius:5px;min-height:40px;font-weight:700}.primary{background:#af4e32;color:#fff8e9;border:1px solid #9e472f}.primary .icon{color:inherit}.primary:hover:enabled{background:#953d25}.wide{width:100%}.under{margin-top:6px}.link{font-size:.84rem;color:#536f5a;font-weight:640;padding:5px}.link:hover{text-decoration:underline}.journal,.pocket{margin-top:16px}.log{list-style:none;padding:0}.log li{padding:6px 0;border-bottom:1px dotted #c5d0be}.log li small{margin-right:12px;color:#976046}.landing,.focus{display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:22px}.intro{background:#e5eee1;padding:24px 30px}.intro>div{text-align:center}.intro>div svg{max-width:190px}.intro h2{font:750 1.85rem/1.3 Georgia,"AppleMyungjo",serif;margin:8px 0}.intro b{color:#55745a;font-size:.9rem}.panel form{display:grid;gap:9px;margin:12px 0}.panel form label{display:grid;gap:3px;font-size:.88rem;font-weight:650}.panel form input,.panel form select,textarea{width:100%;font-size:1rem;border:1px solid #b8c6b3;border-radius:5px;padding:8px 10px;background-color:#fffef8}.turnbar{padding:10px 15px;border:1px solid #bbc9b5;background:#e8eee1;border-radius:6px;margin-bottom:12px;font-size:.9rem}.cover{text-align:center;padding:45px 16px}.cover>.icon{font-size:2rem;margin:0 0 12px}.end{margin-top:12px}.end label{display:block;margin-bottom:7px}.pocket{font-size:.85rem}.pocket .outline{min-height:30px;font-size:.84rem}#readback{white-space:pre-line}.designhead{padding:32px 0 18px}.designhead h1{font-size:clamp(2.1rem,4.5vw,3.3rem)}.swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.swatches>button{background:#fffdf5;border:1px solid #c7cebe;border-radius:7px;padding:5px}.swatches>.selected{border:2px solid #b05637;padding:4px}.swatches b{display:block;font-size:.84rem;margin:4px 0}.mock{position:relative;display:flex;align-items:center;justify-content:center;gap:5%;width:100%;aspect-ratio:1.75;padding:5%;overflow:hidden;background:#e6eee1;font-size:clamp(.6rem,1vw,.82rem)}.mock svg{width:55%;height:100%;min-width:0}.miniside{display:grid;text-align:left;gap:.32em;font-size:.9em}.miniside small{white-space:nowrap}.miniside span{border:1px solid #91ad98;padding:1px 3px;border-radius:3px}.mock header{position:absolute;inset:0 0 auto;padding:2% 5%;text-align:left;font-weight:720}.islands{background:linear-gradient(140deg,#bedbd0,#8dbdb0)}.islands svg{transform:rotate(-10deg) skewY(5deg);filter:drop-shadow(2px 5px #699781)}.bridge{background:#233a40;color:#eed9ad;padding-top:15%}.bridge header{background:#3d5c62}.daily{background:#f2ebd9;padding-top:16%}.daily header{text-align:center;font:700 1.25em Georgia;border-block:1px solid #928e73;inset:4% 8% auto}.crew{background:#dce6d9;padding-top:15%}.crew header{background:#885b4b;color:#ffefd8}.focus{margin:16px 0 20px}.focus .mock{font-size:1.15rem;border-radius:6px}.focus h3{font-size:1rem;color:#905938;margin-top:16px}.focus p,.sources p{color:#526657;margin:8px 0}.sources h2{margin:10px 0}.sources details{border-top:1px solid #c5cfbf;padding:10px 0}.sources summary{font-weight:720}.sources details>div{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:8px 0;font-size:.91rem}.sources a{text-decoration:underline;text-underline-offset:3px;color:#895039}dialog{width:min(550px,94vw);max-height:85dvh;padding:0;border:1px solid #a4b59e;border-radius:10px;background:#fffdf4;color:inherit}dialog::backdrop{background:#173b3499;backdrop-filter:blur(2px)}dialog header{position:sticky;top:0;padding:13px 18px;background:#f8f6e9;border-bottom:1px solid #c4cebe}dialog article{padding:16px 20px}dialog article p,dialog article h3,dialog li{margin:8px 0}dialog dl dt{font-weight:700}dialog dd{margin:3px 0 12px}.result{text-align:center}.result>span{font-size:2rem}#recordmap{max-width:360px;margin:8px auto}#notice{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:24px;max-width:92vw;padding:10px 18px;border-radius:6px;color:#fff;background:#21443b;font-size:.9rem}
+@media(max-width:850px){main,nav{padding-inline:22px}.top nav{gap:20px}.gamegrid{grid-template-columns:1.05fr minmax(280px,1fr);gap:14px}.art{width:155px}.mast{min-height:129px}.queue i{width:25px}.tools a,.tools button{padding-inline:5px}}
+@media(max-width:670px){main,nav{padding-inline:14px}.top nav{display:grid;grid-template-columns:1fr auto;gap:0;height:auto;padding-top:4px}.brand{min-height:40px;font-size:1.3rem}.brand .icon{font-size:1.7rem}.tools{grid-column:2;grid-row:1}.modes{grid-row:2;grid-column:1/3;gap:0}.modes a{width:50%;text-align:center;border-radius:0;padding:7px}.modes a.current{border-bottom:2px solid #4f7967}.mast{min-height:103px;padding:15px 0 10px;gap:4px}.mast h1{font-size:2.1rem}.mast p{font-size:.9rem}.art{width:23vw;flex:none}.kicker{font-size:.65rem;letter-spacing:.08em}.gamegrid{display:flex;flex-direction:column;gap:9px}.gamegrid>div{width:100%}.mission{order:0;padding:10px 15px}.mapcol{order:1}.console{order:2}.mission h2{display:inline;font-size:1.05rem;margin:0 0 0 8px}.mission p{font-size:.8rem;margin:3px 0}.bar{margin:0 0 8px}.bar strong,.bar select{font-size:.8rem}.mapborder{padding:4px}.mapcard header{padding:8px 12px}.mapcard header h2{font-size:1rem}.mapcard footer{padding:4px 9px;gap:9px}.fleet{grid-template-columns:repeat(auto-fit,minmax(108px,1fr));padding:0 10px 10px;gap:5px}.shiprow{flex-wrap:wrap;padding:6px;gap:4px}.queue{width:100%;justify-content:center}.queue i{height:22px;min-width:22px}.token{width:25px;height:25px}.controls h2{padding:10px 12px}.actions{padding:9px 12px}.landing,.focus{grid-template-columns:1fr;gap:12px}.intro{padding:16px}.intro>div{float:right;width:26%}.intro>div svg{width:100%}.intro h2{font-size:1.35rem}.swatches{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.mock{font-size:.56rem}.swatches b{font-size:.76rem}.panel{padding:14px}.panel.controls{padding:0}.sources details>div{display:block}.sources details span{display:block}.turnbar{font-size:.8rem}.pocket{margin-top:7px}.mapcol>.link{padding-block:2px}}
+
+/* Six-arrow bridge and the last completed operation */
+.signal {font-size:.87rem;color:#38564e;line-height:1.6;padding:11px 13px;background:#eef1e7;border-radius:7px;margin:8px 0;word-break:keep-all}
+.signal:empty {display:none}
+.signal div {display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.signal b {display:inline-block;background:#d6e5d6;border-radius:4px;padding:2px 7px;color:#235445;font-size:.78rem}
+.signal span {font-weight:700;color:#875339;margin-right:7px}
+.mission p.task {color:#fbd99a;font-weight:650;margin:5px 0}
+.mission h2{margin-bottom:6px}
+.mission .pin{display:block;border-radius:4px;width:100%;text-align:left;font-size:.88rem;color:#e8ecde;padding:6px 8px;margin:3px 0}
+.mission .picked{background:#ffffff18;color:#ffde9c;box-shadow:inset 2px 0 #efcc8e}
+.controls .chips{margin:0 0 8px}
+.controls .chips button{flex:1 0 auto}
+.controls .chips button:disabled{opacity:.48}
+.controls .chips button.on,.partner button.on{background:#25564b;color:#fffbed;border-color:#25564b}
+.shiprow{gap:8px;padding:8px;flex-wrap:nowrap}
+.shipname{flex:none}
+.shipname small{white-space:nowrap}
+.queue{width:auto;gap:3px;justify-content:flex-end}
+.queue i{min-width:0;width:clamp(21px,2.3vw,29px);height:29px;font:700 1.1rem/1 Arial,sans-serif}
+.queue small{color:#526558;font-size:.77rem}
+.queue i.swap{background:#f6d69d;border-color:#ce8c49;color:#70391f;box-shadow:0 2px #c8853e}
+.partner{display:flex;align-items:center;gap:6px;font-size:.83rem;color:#516558}
+.partner button{background:#eef2e8;padding:5px 13px;border-radius:5px;border:1px solid #cdd7c4;font-weight:700}
+.fleet{grid-template-columns:1fr}
+.spectator{padding:0;margin:0 0 12px}
+.spectator h2{padding:12px 16px}
+.log li{display:flex}
+.entry{font-size:.8rem;color:#5d7569}
+.nextPractice{display:block;margin-top:12px;text-align:right;color:#2b624b;font-weight:700}
+.mapcard footer{flex-wrap:wrap}
+.under{gap:3px;flex-wrap:wrap}
+.bar select{max-width:65%}
+#notice{width:max-content}
+@media(min-width:671px) and (max-width:940px){
+ .fleet{padding-inline:9px}
+ .token{width:24px;height:24px}
+ .shiprow{gap:5px;padding:7px 5px}
+ .queue i{width:21px}
+ .gamegrid{grid-template-columns:1.08fr minmax(297px,1fr)}
+}
+@media(max-width:670px){
+ .shiprow{gap:8px;padding:5px 8px}
+ .fleet{gap:4px}
+ .queue i{width:clamp(21px,6.7vw,31px);height:27px}
+ .queue small{font-size:.75rem}
+ .signal{font-size:.79rem;margin:5px 0 0;padding:6px 9px}
+ .signal div{display:inline-flex;margin:0 7px 2px 0}
+ .signal b{padding:1px 4px}
+ .controls h2{font-size:1rem;padding:8px 12px}
+ .controls .chips button{font-size:.81rem;padding:8px}
+ .mapcard footer{gap:6px;font-size:.74rem;padding:3px 8px}
+ .mapcard header small{white-space:nowrap}
+ .bar strong{font-size:.76rem}
+ .bar select{max-width:59%;text-overflow:ellipsis}
+ .mission .pin{font-size:.8rem;padding:4px 6px}
+ .mast{min-height:82px;padding:9px 0}
+ .mast p{display:none}
+ .under .link{font-size:.78rem}
+}
+@media(max-width:365px){
+ .queue i{width:20px;height:24px;font-size:.94rem}
+ .shiprow{padding:5px;gap:5px}
+ .shipname small{font-size:.7rem}
+ .token{width:22px;height:22px}
+}
+.queue i svg{width:min(75%,20px);height:auto;display:block}
+.queue i{color:#375852}
+.queue .first{color:#254a3a}
+@media(min-width:900px){
+ .gamegrid{grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr)}
+ .mast{min-height:118px;padding-block:8px}
+ .art svg{max-height:117px}
+ .bar{margin-bottom:12px}
+}
