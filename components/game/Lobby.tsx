@@ -1,20 +1,75 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, CSSProperties } from "react";
-import { ArrowUpRight, BookOpen, Compass, Eye, Play, CircleDot, Gauge, Layers, LayoutGrid, Smartphone, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
+import { ArrowUpRight, BookOpen, Compass, Eye, LogIn, LogOut, Play, CircleDot, Gauge, Layers, LayoutGrid, Smartphone, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
 import { profile, SIZES } from "@/lib/heavy13";
 import { ORIGINAL_GAMES } from "@/lib/original-catalog";
+import { googleLoginHref, logoutAuth, saveAuthNickname } from "@/lib/auth-client";
+import type { ClientAuthUser } from "@/lib/auth-client";
 
 export function Brand() {
   return <span className="brand"><span className="brand-mark" aria-hidden="true"><Play size={15} fill="currentColor" strokeWidth={1.3}/></span><span>play</span></span>;
 }
-export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () => void; leave: () => void }) {
+export function Header({
+  inRoom,
+  guide,
+  leave,
+  authUser,
+  onAuthUserChange,
+  onLogout,
+}: {
+  inRoom: boolean;
+  guide?: () => void;
+  leave: () => void;
+  authUser?: ClientAuthUser | null;
+  onAuthUserChange?: (user: ClientAuthUser) => void;
+  onLogout?: () => void;
+}) {
   const [sound,toggle]=useState(false);
   const [haptic,setHaptic]=useState(false);
   const [highContrast,setHighContrast]=useState(false);
   const [settings,setSettings]=useState(false);
   const [originalsOpen,setOriginalsOpen]=useState(false);
+  const [accountOpen,setAccountOpen]=useState(false);
+  const [nickInput,setNickInput]=useState("");
+  const [nickBusy,setNickBusy]=useState(false);
+  const [nickErr,setNickErr]=useState("");
+  const [nickMsg,setNickMsg]=useState("");
+  const promptedRef=useRef(false);
   const ctx=useRef<AudioContext|null>(null);
+  useEffect(()=>{
+    if(authUser){
+      setNickInput(authUser.nickname);
+      if(!authUser.nicknameSet&&!promptedRef.current){
+        promptedRef.current=true;
+        setNickErr("");setNickMsg("");
+        setAccountOpen(true);
+      }
+    }
+  },[authUser]);
+  async function handleSaveNick(e:React.FormEvent){
+    e.preventDefault();
+    if(nickBusy||!authUser)return;
+    setNickBusy(true);setNickErr("");setNickMsg("");
+    try{
+      const updated=await saveAuthNickname(nickInput);
+      onAuthUserChange?.(updated);
+      setNickMsg("닉네임을 저장했어요.");
+    }catch(err){
+      setNickErr(err instanceof Error?err.message:"닉네임을 저장하지 못했어요.");
+    }finally{setNickBusy(false);}
+  }
+  async function handleLogout(){
+    if(nickBusy)return;
+    setNickBusy(true);setNickErr("");
+    try{
+      await logoutAuth();
+      setAccountOpen(false);
+      onLogout?.();
+    }catch(err){
+      setNickErr(err instanceof Error?err.message:"로그아웃하지 못했어요.");
+    }finally{setNickBusy(false);}
+  }
   useEffect(()=>{
     try{
       toggle(localStorage.getItem("play-audio")==="1");
@@ -55,12 +110,33 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
     <span style={{flex:1}}/>
     <button type="button" className="nav-guide nav-pill nav-harbor" aria-haspopup="dialog" onClick={()=>setOriginalsOpen(true)}><Compass size={17}/><span>PLAY original</span></button>
     <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><FileText size={17}/><span>PDF</span></a>
+    {authUser?<button type="button" className="nav-guide nav-pill nav-account" aria-haspopup="dialog" aria-label={`내 계정 (${authUser.nickname})`} onClick={()=>{setNickInput(authUser.nickname);setNickErr("");setNickMsg("");setAccountOpen(true);}}>
+      {authUser.avatarUrl?<img className="nav-avatar" src={authUser.avatarUrl} alt="" referrerPolicy="no-referrer"/>:<span className="nav-avatar nav-avatar-fallback" aria-hidden="true">{authUser.nickname.slice(0,1)}</span>}
+      <span>{authUser.nickname}</span>
+    </button>:<a href={googleLoginHref()} className="nav-guide nav-pill nav-auth" aria-label="Google 로그인"><LogIn size={16}/><span>로그인</span></a>}
     {inRoom&&guide&&<button type="button" className="nav-guide" aria-label="게임 방법" title="게임 방법" onClick={guide}><BookOpen size={20}/></button>}
     <button type="button" aria-label="설정" aria-haspopup="dialog" className="nav-guide gear" onClick={()=>setSettings(true)}><Settings size={21}/></button>
+    {accountOpen&&authUser&&<Dialog title={authUser.nicknameSet?"내 계정":"닉네임 설정"} close={()=>setAccountOpen(false)}>
+      <div className="account-panel">
+        <div className="account-head">
+          {authUser.avatarUrl?<img className="account-avatar" src={authUser.avatarUrl} alt="" referrerPolicy="no-referrer"/>:<span className="account-avatar nav-avatar-fallback" aria-hidden="true">{authUser.nickname.slice(0,1)}</span>}
+          <div><strong>{authUser.nickname}</strong><small>{authUser.email}</small></div>
+        </div>
+        {!authUser.nicknameSet&&<p className="confirm-text">PLAY와 항로에서 함께 사용할 닉네임을 설정해 주세요.</p>}
+        <form className="account-form" onSubmit={handleSaveNick}>
+          <label className="field" htmlFor="account-nick">닉네임 (1~12자)</label>
+          <div className="input-wrap"><input id="account-nick" value={nickInput} maxLength={12} required autoComplete="nickname" onChange={e=>{setNickInput(e.target.value);if(nickErr)setNickErr("");if(nickMsg)setNickMsg("");}}/></div>
+          <Alert>{nickErr}</Alert>
+          {nickMsg&&<p className="account-ok" role="status">{nickMsg}</p>}
+          <button type="submit" className="primary full" disabled={nickBusy}>{nickBusy?"저장 중…":"닉네임 저장"}</button>
+        </form>
+        <button type="button" className="secondary full account-logout" disabled={nickBusy} onClick={handleLogout}><LogOut size={16}/>로그아웃</button>
+      </div>
+    </Dialog>}
     {originalsOpen&&<Dialog title="PLAY original" close={()=>setOriginalsOpen(false)}>
       <div className="originals-modal">
         <div className="originals-list">
-          {ORIGINAL_GAMES.map(item=><a key={item.id} className="original-card" href={item.href} target="_blank" rel="noreferrer">
+          {ORIGINAL_GAMES.map(item=><a key={item.id} className="original-card" href={item.href}>
             <div className="original-art"><img src={item.image} alt=""/></div>
             <div className="original-copy">
               <strong>{item.name}</strong>
@@ -84,7 +160,7 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
           <Eye size={20}/><span>고대비 화면</span><span className="switch-state">{highContrast?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>
         </button>
         <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer"><FileText size={20}/>PDF 규칙서</a>
-        <a href="https://play-harbor-atlas.voyagerootx.chatgpt.site/" target="_blank" rel="noreferrer"><Compass size={20}/><span>항로</span></a>
+        <a href={ORIGINAL_GAMES[0].href}><Compass size={20}/><span>항로</span></a>
       </div>
     </Dialog>}
     </div></header>;

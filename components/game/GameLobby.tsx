@@ -199,7 +199,7 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
         {filteredOriginals.length>0&&<div className="catalog-section">
           <div className="catalog-section-head"><span className="catalog-section-tag original">PLAY original</span></div>
           <div className="catalog-grid">
-            {filteredOriginals.map(orig=><a key={orig.id} className="catalog-item catalog-harbor" href={orig.href} target="_blank" rel="noreferrer">
+            {filteredOriginals.map(orig=><a key={orig.id} className="catalog-item catalog-harbor" href={orig.href}>
               <div className="catalog-thumb"><img src={orig.image} alt="" loading="eager"/></div>
               <div className="catalog-item-body catalog-harbor-body"><strong>{orig.name}</strong></div>
             </a>)}
@@ -232,7 +232,7 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
       <div className="original-detail">
         <p>{activeOriginal.summary}</p>
         <div className="original-modes">{activeOriginal.modes.map(mode=><span key={mode}>{mode}</span>)}</div>
-        <a href={activeOriginal.href} target="_blank" rel="noreferrer" className="primary full original-play-link">{activeOriginal.name} 플레이하기<ArrowUpRight size={17}/></a>
+        <a href={activeOriginal.href} className="primary full original-play-link">{activeOriginal.name} 플레이하기<ArrowUpRight size={17}/></a>
       </div>
     </Dialog>}
     {(setupOpen||join)&&<Dialog cover={cover} title={join?"코드로 참가":pending?pending.name+" · 준비 중":info.name} close={closeCard}

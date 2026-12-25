@@ -11,8 +11,8 @@
 
 | 프로젝트 | 경로 | 설명 | 원본 배포 / 참조 주소 |
 | --- | --- | --- | --- |
-| **PLAY (메인 허브)** | `./` (루트) | 멀티플레이·연습 보드게임 및 퍼즐 허브 (Workers + D1 `game_rooms`) | 원본 Sites: `https://play.voyagerootx.chatgpt.site/`<br>Workers: `https://play.voyagerootx.workers.dev` |
-| **PLAY original · 항로** | [`./HarborAtlas`](./HarborAtlas) | 항로를 교환해 화물을 옮기는 항해 퍼즐 (`오늘의 항로 · 1인`, `모두의 항로 · 2–4인`, Workers + D1 `harbor_rooms`) | 현재 로비 링크: `https://play-harbor-atlas.voyagerootx.chatgpt.site/` |
+| **PLAY (메인 허브)** | `/` (`app/(play)`) | 멀티플레이·연습 보드게임 및 퍼즐 허브 (Workers + D1 `game_rooms`) | Workers: `https://play.voyagerootx.workers.dev/` |
+| **PLAY original · 항로** | `/harbor` (`app/(harbor)/harbor`) | 항로를 교환해 화물을 옮기는 항해 퍼즐 (`오늘의 항로 · 1인`, `모두의 항로 · 2–4인`, 동일 Worker + D1 `harbor_rooms`) | Workers: `https://play.voyagerootx.workers.dev/harbor` |
 
 - **스택 (공통):** Next.js 16 (App Router) / React 19 / TypeScript / Tailwind CSS v4 / [vinext](https://github.com/cloudflare/vinext) / Cloudflare Workers + D1 (Drizzle ORM)
 - **요구 환경:** Node.js `>= 22.13.0`, npm
@@ -152,15 +152,15 @@ node migration/workers-config.mjs <PLAY_D1_UUID> play-db play
 npx wrangler deploy --config dist/server/play.wrangler.json
 ```
 
-### 항로 (HarborAtlas) 배포
+### 통합 Worker + 공통 Google OAuth 로그인
 
-```sh
-cd HarborAtlas
-npx wrangler d1 create harbor-db
-npm run build
-node migration/workers-config.mjs <HARBOR_D1_UUID> harbor-db harbor-atlas
-npx wrangler d1 execute DB --remote --config dist/server/harbor.wrangler.json --file drizzle/0000_careless_mysterio.sql
-npx wrangler deploy --config dist/server/harbor.wrangler.json
-```
-
-항로를 새 Workers 주소로 배포한 뒤에는 루트의 [`lib/original-catalog.ts`](./lib/original-catalog.ts)와 [`components/game/Lobby.tsx`](./components/game/Lobby.tsx)에 있는 `https://play-harbor-atlas.voyagerootx.chatgpt.site/` 링크를 새 주소로 교체하세요.
+- PLAY(`/`)와 항로(`/harbor`)는 **단일 Cloudflare Worker** (`https://play.voyagerootx.workers.dev`)와 **단일 D1 DB** (`play-db`)에서 함께 동작하여 `HttpOnly; Secure; SameSite=Lax` 세션 쿠키(`play_session`)를 도메인 비용 없이 공유합니다.
+- D1 테이블: `game_rooms`, `harbor_rooms`, `users`(id, google_sub, email, nickname, nickname_set, avatar_url, created_at), `sessions`(token, user_id, expires_at).
+- 인증 API: `GET /api/auth/google`, `GET /api/auth/callback`, `GET|PATCH /api/auth/me`, `POST /api/auth/logout`.
+- 마이그레이션 적용: `npx wrangler d1 execute DB --remote --config dist/server/play.wrangler.json --file drizzle/0001_auth_and_harbor.sql`
+- Google OAuth 시크릿 등록:
+  - 승인된 JavaScript 원본: `https://play.voyagerootx.workers.dev`
+  - 승인된 리디렉션 URI: `https://play.voyagerootx.workers.dev/api/auth/callback`
+  - `npx wrangler secret put GOOGLE_CLIENT_ID --name play`
+  - `npx wrangler secret put GOOGLE_CLIENT_SECRET --name play`
+  - 비로그인 사용자도 기존 게임 플레이가 가능합니다.

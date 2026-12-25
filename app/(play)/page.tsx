@@ -20,6 +20,8 @@ import { isWallGame } from "@/lib/wall-go";
 import type { WallAction } from "@/lib/wall-go";
 import { startWallTable, playWallTable, wallView } from "@/lib/wall-table";
 import type { WallRoom } from "@/lib/wall-table";
+import { authErrorMessage, fetchAuthMe } from "@/lib/auth-client";
+import type { ClientAuthUser } from "@/lib/auth-client";
 
 type Session = { code: string; token: string };
 type Packet = { room: GameView; revision: number; now: number };
@@ -60,6 +62,7 @@ export default function Home() {
   const [game,setGame]=useState<GameId>("heavy13"), [fenceMode,setFenceMode]=useState<FenceMode>(DEFAULT_FENCE), [linkShape,setLinkShape]=useState<number|"random">("random");
   const [upcoming,setUpcoming]=useState<UpcomingId|null>(null);
   const [size,setSize]=useState<PlayerCount>(4), [nickname,setNickname]=useState(""), [invited,setInvited]=useState(""), [resumeCode,setResumeCode]=useState("");
+  const [authUser,setAuthUser]=useState<ClientAuthUser|null>(null);
   const [sharedMatch,setSharedMatch]=useState<{game:GameId;size:PlayerCount}|null>(null);
   const effectiveSize=fitSize(game,size);
   const [view,setView]=useState<GameView|null>(null), [session,setSession]=useState<Session|null>(null), [isPractice,setIsPractice]=useState(false);
@@ -158,6 +161,24 @@ export default function Home() {
     return()=>clearInterval(id);
   },[view?.until,isPractice]);
   const notify=(s:string)=>{setToast(s);if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(""),2500);};
+  useEffect(()=>{
+    let active=true;
+    const sp=new URLSearchParams(location.search);
+    const ae=sp.get("auth_error");
+    if(ae){
+      notify(authErrorMessage(ae));
+      sp.delete("auth_error");
+      const qs=sp.toString();
+      history.replaceState(history.state,"",location.pathname+(qs?"?"+qs:"")+location.hash);
+    }
+    void fetchAuthMe().then(res=>{
+      if(!active||!res.user)return;
+      setAuthUser(res.user);
+      setNickname(res.user.nickname);
+      save("nickname",res.user.nickname);
+    });
+    return()=>{active=false;};
+  },[]);
   const visit=(query:string)=>{const url=new URL(location.href);url.search=query;url.hash="";history.pushState(null,"",url.pathname+url.search);window.scrollTo({top:0});};
   const home=()=>{reset();visit("");save("game",game);history.replaceState({lobbyGame:game},"");setResumeCode(saved("last"));};
   function selectLobby(id:LobbyGameId, showNotice=true) {
@@ -287,7 +308,7 @@ export default function Home() {
     finally{locked.current=false;setBusy(false);}
   }
   const askLeave=()=>{if(view)setLeaving(true);else home();};
-  return <><Header inRoom={!!view} guide={view||!upcoming?()=>setGuide(true):undefined} leave={askLeave}/>
+  return <><Header inRoom={!!view} guide={view||!upcoming?()=>setGuide(true):undefined} leave={askLeave} authUser={authUser} onAuthUserChange={u=>{setAuthUser(u);setNickname(u.nickname);save("nickname",u.nickname);}} onLogout={()=>{setAuthUser(null);notify("로그아웃했어요.");}}/>
     {view?<Table key={view.code+"-"+view.matchId+"-"+view.round} view={view} practice={isPractice} busy={busy} error={error||connection} clockOffset={offset.current} seconds={Math.max(0,Math.ceil((view.until-now)/1000))} run={act} exit={askLeave} copy={copy} guide={()=>setGuide(true)} switchGame={!isPractice&&!view.solo&&view.host===view.me.id?switchGame:undefined}/>
     :session&&!connection?<main className="wrap restoring"><LoaderCircle className="spin"/>내 자리로 돌아가는 중…</main>
     :<Lobby game={game} upcoming={upcoming} fenceMode={fenceMode} setFenceMode={mode=>{setFenceMode(mode);save("fence-mode",String(mode));setError("");}} linkShape={linkShape} setLinkShape={shape=>{setLinkShape(shape);save("link-shape",String(shape));}} select={selectLobby} size={effectiveSize} setSize={n=>{setSize(n);save("size",String(n));}} clear={()=>setError("")} invited={invited} nickname={nickname} busy={busy} error={error||connection} onSubmit={enter} onGuide={()=>setGuide(true)} practice={startPractice} sharedResume={sharedMatch?.game===game?GAMES[game].name+" "+sharedMatch.size+"인 한 기기 대국":""} resumeShared={()=>{if(sharedMatch){visit("?table=shared&game="+sharedMatch.game);fromUrl();}}} resumeCode={resumeCode} resume={()=>{visit("?room="+resumeCode);fromUrl();}}/>}
