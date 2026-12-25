@@ -1,0 +1,347 @@
+[
+ {
+  "name": "안개섬 · 밀배와 압력판",
+  "rows": [
+   "#..r.",
+   "..#..",
+   "W.g..",
+   "..p.<",
+   "#.^.."
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "tug"
+   },
+   {
+    "name": "B",
+    "type": "barge"
+   },
+   {
+    "name": "C",
+    "type": "liner"
+   }
+  ],
+  "start": {
+   "pos": [
+    15,
+    16,
+    10
+   ],
+   "q": [
+    "RURDLL",
+    "",
+    "RRUDLU"
+   ],
+   "cargo": 0
+  },
+  "task": "g"
+ },
+ {
+  "name": "쌍둥이 만 · 도선사 교대",
+  "rows": [
+   "..v.#",
+   ".d.r.",
+   "..t..",
+   ".^Sd.",
+   "#...<"
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "normal"
+   },
+   {
+    "name": "B",
+    "type": "tow"
+   },
+   {
+    "name": "C",
+    "type": "tug"
+   }
+  ],
+  "start": {
+   "pos": [
+    11,
+    17,
+    16
+   ],
+   "q": [
+    "URRLDL",
+    "RUULLD",
+    "URDRLL"
+   ],
+   "cargo": 0
+  },
+  "task": "pilot",
+  "booking": true
+ },
+ {
+  "name": "청동곶 · 예인과 갑문",
+  "rows": [
+   "...r#",
+   ".Yl..",
+   "..h..",
+   "....^",
+   "#..l."
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "tow"
+   },
+   {
+    "name": "B",
+    "type": "barge"
+   },
+   {
+    "name": "C",
+    "type": "tug"
+   }
+  ],
+  "start": {
+   "pos": [
+    11,
+    10,
+    16
+   ],
+   "q": [
+    "RRULLD",
+    "",
+    "URRULD"
+   ],
+   "cargo": 0
+  },
+  "task": "tow"
+ },
+ {
+  "name": "달맞이 · 맞물린 수문",
+  "rows": [
+   "#...#",
+   "..n..",
+   ".s#l.",
+   ".Cm..",
+   ".^..#"
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "liner"
+   },
+   {
+    "name": "B",
+    "type": "tug"
+   },
+   {
+    "name": "C",
+    "type": "tow"
+   }
+  ],
+  "start": {
+   "pos": [
+    15,
+    10,
+    16
+   ],
+   "q": [
+    "URRLDD",
+    "RDRULD",
+    "RULLDU"
+   ],
+   "cargo": 0
+  },
+  "task": "m"
+ },
+ {
+  "name": "등대섬 · 관측과 환적",
+  "rows": [
+   "....#",
+   ".t.l.",
+   "..o..",
+   ".>T.^",
+   "#..r."
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "normal"
+   },
+   {
+    "name": "B",
+    "type": "tug"
+   },
+   {
+    "name": "C",
+    "type": "tow"
+   }
+  ],
+  "start": {
+   "pos": [
+    17,
+    16,
+    11
+   ],
+   "q": [
+    "URRULD",
+    "URRLUD",
+    "URDDLU"
+   ],
+   "cargo": 0
+  },
+  "task": "observe",
+  "law": "tug"
+ },
+ {
+  "name": "바람곶 · 도선 예약",
+  "rows": [
+   "#...#",
+   ".t.r.",
+   "Q^...",
+   "..l..",
+   "...#."
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "liner"
+   },
+   {
+    "name": "B",
+    "type": "tug"
+   },
+   {
+    "name": "C",
+    "type": "tow"
+   }
+  ],
+  "start": {
+   "pos": [
+    16,
+    17,
+    11
+   ],
+   "q": [
+    "URULDR",
+    "LURDRL",
+    "RRDLUU"
+   ],
+   "cargo": 0
+  },
+  "task": "booked",
+  "booking": true
+ },
+ {
+  "name": "갈매기항 · 환적 부두",
+  "rows": [
+   "#..r.",
+   ".>...",
+   ".Wt..",
+   ".^..l",
+   "#...#"
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "normal"
+   },
+   {
+    "name": "B",
+    "type": "tug"
+   },
+   {
+    "name": "C",
+    "type": "tow"
+   }
+  ],
+  "start": {
+   "pos": [
+    11,
+    16,
+    10
+   ],
+   "q": [
+    "RUDLRD",
+    "RURDLU",
+    "URRLUD"
+   ],
+   "cargo": 0
+  },
+  "task": "transfer"
+ },
+ {
+  "name": "푸른 무역항 · 비대칭 교환",
+  "task": "trade",
+  "rows": [
+   "#..r.",
+   "..#..",
+   "..C..",
+   ".T.<.",
+   "#..#."
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "liner"
+   },
+   {
+    "name": "B",
+    "type": "tug"
+   },
+   {
+    "name": "C",
+    "type": "normal"
+   }
+  ],
+  "start": {
+   "pos": [
+    11,
+    16,
+    12
+   ],
+   "q": [
+    "RUDLRLUR",
+    "RRUDL",
+    "ULRULD"
+   ],
+   "cargo": 0
+  }
+ },
+ {
+  "name": "조선소 앞바다 · 항로 확장",
+  "task": "extend",
+  "rows": [
+   "#..l.",
+   ".>...",
+   "..Y..",
+   "..S..",
+   "#..#."
+  ],
+  "ships": [
+   {
+    "name": "A",
+    "type": "liner"
+   },
+   {
+    "name": "B",
+    "type": "tug"
+   },
+   {
+    "name": "C",
+    "type": "normal"
+   }
+  ],
+  "start": {
+   "pos": [
+    11,
+    16,
+    12
+   ],
+   "q": [
+    "RUDLRLUR",
+    "RRUDL",
+    "ULRULD"
+   ],
+   "cargo": 0
+  }
+ }
+]

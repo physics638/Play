@@ -1,133 +1,166 @@
-# vinext-starter
+# PLAY
 
-A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
+웹 기반 멀티플레이 보드게임·퍼즐 허브 **PLAY**의 소스 저장소입니다.  
+루트에는 **PLAY 메인 허브**(14개 플레이 가능 게임 + 준비 중 1개)가 있으며, [`HarborAtlas/`](./HarborAtlas) 폴더에는 별도 앱인 **PLAY original — 항로 (Harbor Atlas, v4)** 원본 소스가 함께 포함되어 있습니다.
 
-## Prerequisites
+> 배포·이식 상세 안내는 각각 [`MIGRATION-KO.md`](./MIGRATION-KO.md)와 [`HarborAtlas/MIGRATION-KO.md`](./HarborAtlas/MIGRATION-KO.md)를 참고하세요.
 
-- Node.js `>=22.13.0`
-- Portable: Windows, macOS, or Linux; no Bash required
-- Managed Linux: managed Linux runtime with Bash, `flock`, `curl`, `sha256sum`, and GNU `timeout`
-- Git and `tar` (including Windows `tar.exe`) are required for publishing; portable publication does not require Bash
+---
 
-## Sites Lifecycle
+## 구성 개요
 
-The Sites initializer copies the shared starter and selects managed-linux only when `SITES_MANAGED_LINUX_CONTAINER=1`; otherwise it selects portable. It saves the selection only in ignored `.sites-runtime/execution-profile.json`. Both profiles copy/configure first, then use the plugin's separate `install-dependencies.mjs` step to measure installation independently. Edit source under `app/` and follow the Sites skill for installation, preview, builds, and publishing.
+| 프로젝트 | 경로 | 설명 | 원본 배포 / 참조 주소 |
+| --- | --- | --- | --- |
+| **PLAY (메인 허브)** | `./` (루트) | 멀티플레이·연습 보드게임 및 퍼즐 허브 (Workers + D1 `game_rooms`) | 원본 Sites: `https://play.voyagerootx.chatgpt.site/`<br>Workers: `https://play.voyagerootx.workers.dev` |
+| **PLAY original · 항로** | [`./HarborAtlas`](./HarborAtlas) | 항로를 교환해 화물을 옮기는 항해 퍼즐 (`오늘의 항로 · 1인`, `모두의 항로 · 2–4인`, Workers + D1 `harbor_rooms`) | 현재 로비 링크: `https://play-harbor-atlas.voyagerootx.chatgpt.site/` |
 
-Run `node <plugin-root>/scripts/configure-execution-profile.mjs` only when the profile is unknown for the current checkout and environment. Profile changes do not alter tracked source or require reinstalling otherwise-valid dependencies; restart an existing preview to use the new selection. Do not commit or upload `.sites-runtime/`.
+- **스택 (공통):** Next.js 16 (App Router) / React 19 / TypeScript / Tailwind CSS v4 / [vinext](https://github.com/cloudflare/vinext) / Cloudflare Workers + D1 (Drizzle ORM)
+- **요구 환경:** Node.js `>= 22.13.0`, npm
+- **빌드 산출물:** `dist/`, `next-env.d.ts`, `.wrangler/`, `.sites-runtime/` 등은 `.gitignore`에 의해 Git에서 제외됩니다.
+- **루트 분리 설정:** `HarborAtlas/`는 독립된 `package.json`을 가진 별도 앱이므로 루트 [`tsconfig.json`](./tsconfig.json)과 [`eslint.config.mjs`](./eslint.config.mjs)에서 제외되어 있습니다.
 
-This starter does not use `wrangler.jsonc`.
+---
 
-Publish archives outside the source checkout or under its ignored `outputs/` directory. Local `.env*`, `.dev.vars*`, TypeScript build state, and tool runtime directories are ignored; keep the hosting manifest, migrations, and authored scripts in source control.
+## 수록 게임 목록
 
-`install:ci` runs `npm ci` once against the shared lockfile, disables parent-workspace discovery, and includes required dev/optional dependencies despite production/omit settings. Sharp defaults to prebuilt binaries unless explicitly configured otherwise. Do not overlap installers.
+### 1. PLAY 메인 허브 (`./`)
 
-- **Portable:** Preserve host HOME, npm cache, registry, proxy, temporary paths, retry/concurrency settings, and lifecycle-script policy. Use `--prefer-offline --no-audit --no-fund`.
-- **Managed Linux:** Use the existing project-local HOME/cache/tmp setup and Linux install lock, tarball preflight, and timeout. Restore the image-seeded npm cache only when its lockfile hash matches; retain network fallback. Builds keep their existing timeout. These helpers are not invoked by the portable profile.
+#### 플레이 가능 게임 (14종)
 
-`scripts/sites-env.mjs` preserves the caller's HOME, npm cache, proxy, XDG, and temporary-directory configuration while defaulting Wrangler and Miniflare state to the checkout. If npm reports an unwritable cache, select a writable path with `npm_config_cache` for that install. The `dev` and `start` scripts also keep Wrangler logs inside the checkout. Generated `.sites-runtime/` and `.wrangler/` directories are disposable and ignored by Git.
+| ID | 게임명 | 분류 / 장르 | 인원 | 한 줄 소개 |
+| --- | --- | --- | --- | --- |
+| `heavy13` | 무거운 13 | 감옥 매치 · 수 싸움 | 2–6인 | 상대의 바위를 예측하는 무게 싸움 (합 13 이상 벌점) |
+| `secret-code` | 비밀 코드 | 유배지 매치 · 논리 추리 | 2–6인 | 숫자·색·도형 단서를 해석해 5장 암호 조합을 완성 |
+| `loop-fence` | 울타리 치기 | 유배지 매치 · 공간 퍼즐 | 2–6인 | 숫자 단서에 맞춰 격자 위에 하나의 고리를 완성 |
+| `wall-go-1` | 벽바둑 1 | 시즌 2 · 감옥 매치 · 영역 전략 | 2–4인 | 말을 이동하고 도착 칸 한쪽에 벽을 세워 영역 확보 |
+| `wall-go-2` | 벽바둑 2 | 시즌 3 · 감옥 매치 · 영역 전략 | 2–4인 | 직진(네모)·꺾기(동그라미) 말과 벽으로 영역 확보 |
+| `symmetry` | 대칭 퍼즐 | 유배지 매치 · 도형 퍼즐 | 2–6인 | 조각을 돌리고 옮겨 반으로 접었을 때 겹치는 도형 완성 |
+| `russian-roulette` | 러시안 룰렛 | play 변형 · 위험 관리 · 기억 | 4·6인 | 크레딧으로 단서를 얻고 바뀐 신호를 추적 |
+| `equation-traffic` | 수식 신호등 | play 변형 · 수리 · 논리 | 2–6인 | 비공개 9칸 등식을 만들고 상대 등식을 6회 내 추리 |
+| `world-flags` | 만국기 | play 변형 · 관찰 · 논리 | 2–6인 | 250개 국기 중 10장을 보고 후보 30장에서 5장 찾기 |
+| `hidden-word` | 히든 워드 | play 변형 · 단어 추리 | 2–6인 | 출제자 교대, 한글 단어 유사도 단서로 정답 추리 |
+| `equation-tower` | 수식의 탑 | play 변형 · 수리 퍼즐 | 2–6인 | 블록 묶음을 옮기고 뒤집어 목표 층수와 계산값 맞추기 |
+| `piggy-bank` | 돼지 저금통 | play 변형 · 기억 · 심리전 | 2–6인 | 세 저금통에 흑·백 동전을 넣고 답을 의심하는 심리전 |
+| `card-janggi` | 카드 장기 | play 변형 · 카드 전략 | 2인 | 행마 카드 5장을 비공개 배열해 상대 장 포획·진입 |
+| `color-link` | 컬러 링크 | play 변형 · 경로 퍼즐 | 2인 | 두 색 말을 놓고 상대 배치의 연결 가능성을 겨룸 |
 
-On portable, `npm run dev` uses `vinext dev` with HMR, starting at port 5173. Vinext records the running server in ignored `.vinext/` state, rejects an ordinary duplicate launch, and recovers stale state after a stopped process; exactly simultaneous starts can race. Pass `--port <port>` or `--hostname <host>` after `npm run dev --` when needed; keep portable previews on loopback.
+#### 준비 중 (1종)
 
-For managed Linux browser QA, follow the Sites skill's managed preview reference. The daemon runs the project's Vite dev script with `--host 0.0.0.0 --port 4173 --strictPort`; use the CLI's returned URL. The ignored local profile survives the daemon's cleared environment.
+| ID | 게임명 | 장르 |
+| --- | --- | --- |
+| `point-omok` | 포인트 오목 | 보드 전략 |
 
-The portable profile simulates ChatGPT sign-in only for loopback development requests. Visit `/signin-with-chatgpt?return_to=/` to sign in as `local_seedy` (`seedy@sites.test`, display name `Seedy`) and `/signout-with-chatgpt?return_to=/` to sign out. The development cookie preserves that identity across server restarts. Mock auth is disabled in the managed-linux profile and is not included in production builds; hosted authentication remains dispatch-owned.
+### 2. PLAY original (`./HarborAtlas`)
 
-The Worker uses `vinext/server/fetch-handler`, including Vinext's config-aware image handling. After building, `npm start` runs that Worker locally through Wrangler on `127.0.0.1`, sharing `.wrangler/state` with dev preview and local D1 migrations; it does not deploy the site or simulate sign-in. Use the URL printed by the server. Pass `npm start -- --port <port>` to select a different built-preview port.
+| ID | 게임명 | 장르 | 인원 | 모드 |
+| --- | --- | --- | --- | --- |
+| `harbor` | 항로 (Harbor Atlas) | 항해 퍼즐 | 1–4인 | 오늘의 항로 · 1인 (53개 보드) / 모두의 항로 · 2–4인 (9개 멀티 차트) |
 
-Local previews use Miniflare's placeholder `Request.cf` metadata without a network lookup. Set `CLOUDFLARE_CF_FETCH_ENABLED=true` to opt into fetching preview metadata; this setting does not change hosted request metadata.
+자세한 구조와 규칙서는 [`HarborAtlas/README.md`](./HarborAtlas/README.md) 및 [`HarborAtlas/public/PLAY-Rulebook.pdf`](./HarborAtlas/public/PLAY-Rulebook.pdf)를 참고하세요.
 
-Local tool usage metrics are disabled by default. Set `WRANGLER_SEND_METRICS=true` to opt in.
+---
 
-## Included Shape
+## 디렉터리 구조
 
-- edit site code under `app/`
-- `app/chatgpt-auth.ts` provides optional dispatch-owned ChatGPT sign-in helpers
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `worker/index.ts` is the production Worker entrypoint and preserves request-scoped connector bindings
-- `scripts/vite/` contains the maintained Vite integrations and the vendored Sites plugin license
-- `scripts/connector-preview/` contains the local connector preview Worker and session helpers
-- the remaining `scripts/` files select execution profiles and run installation, development, and builds; the plugin's helpers orchestrate the Sites lifecycle
-- `dist/` contains generated deployment output; `.vinext/`, `.wrangler/`, and `.sites-runtime/` contain ignored local tool state
-- `db/index.ts` reads the D1 binding from the Cloudflare Worker environment
-- `db/schema.ts` starts intentionally empty
-- `@cloudflare/workers-types` provides Worker types; `cloudflare-env.d.ts` declares optional `DB`/`BUCKET` bindings—update these declarations if binding names change
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
-
-The user ID is stable for the same user on the same Site and different across Sites. Use it as the durable user key; use email and name for display or contact purposes.
-
-SIWC-authenticated workspace sites may also receive `oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty `name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by `oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```text
+Play/
+├── app/                     # PLAY 메인 허브 App Router 페이지, CSS, API
+│   ├── api/table/route.ts   #   온라인 방 생성·참가·진행 API (D1 `game_rooms`)
+│   ├── api/similarity/      #   히든 워드용 한글 단어 유사도 API
+│   └── similarity/page.tsx  #   한글 단어 유사도 도구 페이지
+├── components/              # 로비, 게임 테이블, 규칙서, UI 컴포넌트
+├── db/                      # Drizzle 스키마 (`game_rooms`) 및 DB 헬퍼
+├── drizzle/                 # D1 마이그레이션 SQL (`0000_workable_weapon_omega.sql`)
+├── lib/                     # 게임 엔진, 카탈로그(`game-catalog.ts`, `original-catalog.ts`, `extra-games.ts`, `lobby-catalog.ts`)
+├── migration/               # Cloudflare Workers 설정 생성 도우미 (`workers-config.mjs`)
+├── public/                  # 로비·게임 이미지, 폰트, `PLAY-Rulebook.pdf`
+├── scripts/                 # 개발·빌드·설치 실행 스크립트
+├── tests/                   # PLAY 단위 테스트 (`node --test tests/*.test.mjs`)
+├── worker/                  # Cloudflare Worker 진입점 (`worker/index.ts`)
+├── MIGRATION-KO.md          # PLAY 외부 실행 및 배포 안내
+└── HarborAtlas/             # PLAY original — 항로 (Harbor Atlas, v4) 독립 소스
+    ├── app/api/harbor/      #   온라인 방 API (D1 `harbor_rooms`)
+    ├── db/ & drizzle/       #   `harbor_rooms` 스키마 및 마이그레이션 SQL
+    ├── lib/atlas/           #   항해·조류·차트·미니어처·UI 엔진
+    ├── migration/           #   Harbor Workers 설정 생성 도우미
+    ├── public/              #   해도 JSON 데이터, `PLAY-Rulebook.pdf`, 이미지
+    ├── tests/               #   항로 단위 테스트 (`node --test tests/*.test.mjs`)
+    ├── MIGRATION-KO.md      #   항로 외부 실행 및 배포 안내
+    └── README.md            #   항로 개요
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+---
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs optional or required ChatGPT sign-in:
+## 데이터·API 구조
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use the returned `userId` as the stable user key for user-owned records; do not use email as a durable identifier.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send anonymous visitors through Sign in with ChatGPT.
-- In a Server Component, start sign-in with `<a href={chatGPTSignInPath(returnTo)} target="_top">`. The auth helper module is server-only; do not import it into a Client Component.
-- Do not use `fetch`, XHR, a client-side router, or a framework link that can prefetch the sign-in route. SIWC must start as a top-level navigation.
-- Never request the AuthAPI authorization endpoint directly. The dispatch-owned `/signin-with-chatgpt` route must start the SIWC flow.
-- Use `chatGPTSignOutPath(returnTo)` for browser sign-out links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because they depend on per-request identity headers.
+| 앱 | API 엔드포인트 | D1 바인딩 | 테이블 / 컬럼 |
+| --- | --- | --- | --- |
+| **PLAY** | `POST /api/table` | `DB` | `game_rooms` (`code` PK, `creator` UNIQUE, `revision`, `expires_at`, `state`) |
+| **PLAY** | `POST /api/similarity` | 없음 | 저장된 한글 벡터/사전으로 단어 연관도 계산 |
+| **항로 (HarborAtlas)** | `POST /api/harbor` | `DB` | `harbor_rooms` (`code` PK, `version`, `data`) |
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the OAuth cookies, and identity header injection. Do not implement app routes for those reserved paths. Routes that do not import and call the helper remain anonymous-compatible.
+- 별도 필수 비밀 환경변수(API 키 등)는 없습니다.
+- `.openai/hosting.json`의 `project_id`는 원본 ChatGPT Sites 식별자이며, 외부 Cloudflare Workers 배포 시에는 직접 만든 D1 데이터베이스 UUID를 `migration/workers-config.mjs`로 주입합니다.
 
-SIWC establishes identity only; it does not prove workspace membership. Use the Sites hosting platform's access policy controls for workspace-wide restrictions, or enforce explicit server-side membership or allowlist checks.
+---
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write actions tied to the current ChatGPT user. Leave public content anonymous.
+## 로컬 실행 및 테스트
 
-## Local D1 migrations
-
-For a D1-backed local preview, generate SQL with `npm run db:generate`. Build once through the Sites skill's build entrypoint (or `npm run build` for standalone use) to generate `dist/server/wrangler.json`, rebuilding if bindings change. From the project root, apply each pending migration in order:
+### PLAY 메인 허브 (저장소 루트)
 
 ```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_example.sql
+npm ci
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_workable_weapon_omega.sql
+node --test tests/*.test.mjs
+npm start
 ```
 
-Replace the filename with the pending migration and `DB` with your D1 binding name if different. Use `.wrangler/state`, not `.wrangler/state/v3`; Wrangler adds the versioned directories. Do not replay migrations already applied locally. This updates only the preview database; publishing applies production migrations separately.
+개발 서버는 `npm run dev`로 실행합니다.
 
-## Diagnostic Commands
+### PLAY original · 항로 (`HarborAtlas/`)
 
-- `npm run install:ci`: perform the one locked dependency install
-- `npm run dev`: start the Vite/Vinext development server
-- `npm run build`: build the deployable Sites artifact
-- `npm run start`: preview the built Worker locally with D1/R2 support
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+```sh
+cd HarborAtlas
+npm ci
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_careless_mysterio.sql
+node --test tests/*.test.mjs
+npm start
+```
 
-When using the Sites plugin, follow its skill instructions for installation, builds, and publishing. These npm commands remain available for standalone use.
+> `HarborAtlas`의 단위 테스트(`node --test tests/*.test.mjs`)는 `npm ci` 없이도 단독 실행됩니다.  
+> 출력 주소에 `/#daily`(오늘의 항로) 또는 `/#crew`(모두의 항로)를 붙여 진입합니다.
 
-The portable build runs Vinext directly without a host `timeout` command. The managed-linux build uses `scripts/build-verified.sh` and its existing `SITES_BUILD_TIMEOUT` setting.
+---
 
-## Learn More
+## Cloudflare Workers 배포 안내
 
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+GitHub 저장소에는 소스와 설정 도우미만 포함되어 있으며, 실제 Cloudflare Workers 반영은 **Wrangler 로그인** 또는 **CI 환경변수**(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)가 있는 환경에서 직접 실행해야 합니다.
+
+### PLAY 배포
+
+```sh
+# 최초 1회: D1 생성 및 스키마 적용
+npx wrangler d1 create play-db
+node migration/workers-config.mjs <PLAY_D1_UUID> play-db play
+npx wrangler d1 execute DB --remote --config dist/server/play.wrangler.json --file drizzle/0000_workable_weapon_omega.sql
+
+# 배포 (재빌드할 때마다 workers-config.mjs 다시 실행)
+npm run build
+node migration/workers-config.mjs <PLAY_D1_UUID> play-db play
+npx wrangler deploy --config dist/server/play.wrangler.json
+```
+
+### 항로 (HarborAtlas) 배포
+
+```sh
+cd HarborAtlas
+npx wrangler d1 create harbor-db
+npm run build
+node migration/workers-config.mjs <HARBOR_D1_UUID> harbor-db harbor-atlas
+npx wrangler d1 execute DB --remote --config dist/server/harbor.wrangler.json --file drizzle/0000_careless_mysterio.sql
+npx wrangler deploy --config dist/server/harbor.wrangler.json
+```
+
+항로를 새 Workers 주소로 배포한 뒤에는 루트의 [`lib/original-catalog.ts`](./lib/original-catalog.ts)와 [`components/game/Lobby.tsx`](./components/game/Lobby.tsx)에 있는 `https://play-harbor-atlas.voyagerootx.chatgpt.site/` 링크를 새 주소로 교체하세요.

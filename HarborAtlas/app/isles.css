@@ -1,0 +1,222 @@
+
+:root{--ink:#062a47;--sun:#ffdb59;--foam:#cdfff7;--glass:#052b48dd;--sea:#156078;color-scheme:dark}
+html{background:#074966}body{margin:0;min-height:100svh;background:none;color:white;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+body:before,.spray{position:fixed;inset:0;content:"";z-index:0;pointer-events:none}
+body:before{background:linear-gradient(#021e4066,transparent 22%,transparent 62%,#02162f80),url(/lagoon.webp) center/100% 100% no-repeat}
+.spray i{position:absolute;width:9px;height:2px;border-radius:80%;background:white;box-shadow:4px 4px 0 #cefffb;animation:shine 4s ease-in-out infinite}
+#atlas{position:relative;z-index:1;--size:min(76svh,56vw,805px)}
+.loader{font-size:56px;position:fixed;inset:45% auto auto 48%;animation:bob 1.6s infinite}
+#atlas .sky{position:relative;max-width:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:72px;padding:12px clamp(14px,3vw,50px);z-index:4}
+.sky>div,.sky a,.round,.under,.mission,.mission b,.actions .chips,.partner,.actions button,.mapTools,.turnbar,.bar,.end{display:flex;align-items:center;justify-content:center;gap:8px}
+.sky a,.round,.under button,.actions button,.shiprow,.pin,.bar select,.cover button,.primary,.outline,.secondary,.chips button{border:0;transition:transform .2s,background .25s,box-shadow .22s;cursor:pointer}
+.sky .crest{color:#fff8cd;font-size:25px;font-weight:950;letter-spacing:-2px;filter:drop-shadow(0 3px 4px #032548)}
+.crest svg{width:32px;height:32px;transform:rotate(-12deg)}
+.route{position:absolute;left:50%;transform:translateX(-50%);border-radius:36px;background:#03293dcc;padding:4px;box-shadow:0 3px 12px #00224033}
+.route a{color:white;font-size:15px;font-weight:800;padding:9px 22px;border-radius:34px;white-space:nowrap}
+.route a.current,.actions .chips button.on,.partner button.on,.chips .on{background:var(--sun);color:#162d43;box-shadow:0 3px #bc762b,inset 0 2px #fff498}
+.round,.actions .chips button,.partner button{background:#063255ed;border-radius:30px;color:white;box-shadow:0 3px 0 #021930,inset 0 1px #ffffff3b;min-height:42px;min-width:42px}
+.round:hover,.actions button:not(:disabled):hover,.shiprow:hover,.primary:hover,.pin:hover{transform:translateY(-3px);filter:brightness(1.15)}
+#atlas button:active:not(:disabled){transform:translateY(2px) scale(.95)}
+#atlas button:disabled{opacity:.45;cursor:default}
+#atlas main{max-width:none;padding:0 3vw 16px}
+#atlas.playing main{position:relative;height:calc(100svh - 72px);min-height:540px}
+#atlas .bar,#atlas .turnbar{padding:0;margin:0;position:relative;z-index:3;border:none;font-size:14px;text-shadow:0 1px 4px #053352}
+.bar select,.actions select,.panel form select,.panel form input{color:#fff;background:#062c47dc;border:1px solid #b5f0ff50;border-radius:22px;appearance:none;padding:8px 32px 8px 16px;max-width:100%;font-weight:700}
+#atlas select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8'%3E%3Cpath d='M2 1L6.5 6L11 1' stroke='%23ffdc72' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-position:right 11px center;background-repeat:no-repeat}
+#atlas .gamegrid{display:block}
+#atlas .mapcol{position:absolute;width:var(--size);left:50%;top:50%;transform:translate(-50%,-47%)}
+#chart,#recordmap{isolation:isolate}
+#chart svg{overflow:visible;filter:drop-shadow(0 8px 12px #01213948)}
+#chart [role=button]{cursor:pointer;outline:none}
+#chart [role=button]:hover .bob,#chart [role=button]:focus-visible .bob{filter:drop-shadow(0 0 5px #ffffaa)}
+.compass{animation:orbit 14s linear infinite}
+.bob{animation:bob 3s ease-in-out infinite}
+[data-vessel="1"] .bob{animation-delay:-1.3s}
+.beacon{animation:beacon 2s infinite}
+.flow{animation:flow 1.8s infinite}
+#atlas .mapTools{position:absolute;right:-12px;top:4%}
+#atlas .signal{position:absolute;margin:0;left:50%;bottom:-5px;transform:translateX(-50%);display:flex;justify-content:center;gap:4px;padding:0;background:none;white-space:nowrap}
+.signal b{color:#bcfff0;background:#002e47b5;border-radius:40px;font-size:14px;padding:3px 12px;animation:pop .3s ease-out}
+#atlas .mission,#atlas .panel.controls,#atlas .spectator{background:transparent;border:0;box-shadow:none;overflow:visible;padding:0}
+.mission:after,.controls h2,.actions .hint,.spectator h2{display:none}
+#atlas .mission{position:absolute;top:13%;left:3vw;flex-direction:column;gap:5px;color:white;text-shadow:0 2px 8px #022239,0 1px 2px #022239;font-weight:800;max-width:21vw}
+#atlas .mission b{font-size:28px;font-weight:900;line-height:1.2}
+.mission svg{color:var(--sun)}
+#atlas .mission .task{font-size:15px;border-radius:28px;background:var(--glass);color:#fff9d8;padding:6px 14px}
+#atlas .mission .counter{font-size:23px}
+#atlas .mission small{color:#fff4b7;font-size:17px}
+#atlas .fleet{display:flex;flex-direction:column;gap:10px;padding:0;position:absolute;left:2.5vw;bottom:15%;width:min(24vw,340px)}
+#atlas .shiprow{background:linear-gradient(100deg,#052849f2,#053558ba);color:#c5ebff;border:0;border-radius:36px;padding:7px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px #04233959;white-space:nowrap}
+#atlas .shiprow.selected{background:#063453;box-shadow:0 0 0 2px #ffe064,0 0 25px #ffb32965;transform:translateX(7px)}
+#atlas .token{width:32px;height:32px;flex:none;border:none;outline:none;color:#052037;box-shadow:inset 0 2px #ffffff73,0 2px #0003;font:900 17px system-ui}
+.t0{background:#ff855c}.t1{background:#58e6cf}.t2{background:#cfa5ff}
+#atlas .shipname{font-weight:700;font-size:14px;display:block}
+#atlas .queue{flex:1;align-items:center;gap:1px;margin:auto 0 auto auto}
+#atlas .queue i{background:none;border:0;color:#cfecfa;min-width:0;flex:1;max-width:32px;height:28px;box-shadow:none}
+#atlas .queue i.first,#atlas .queue i.swap{background:#ffdc60;color:#062a47;border-radius:8px}
+#atlas .queue i.swap{animation:pop .25s ease-out;color:#082f41;background:#6ef3d2}
+#atlas .queue small{font-size:13px;margin-right:12px;color:#c1e3e7}
+#atlas .actions{border:0;padding:0;position:absolute;right:2vw;bottom:14%;width:min(23vw,300px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#atlas .actions .chips{margin:0;flex-wrap:wrap;gap:7px}
+#atlas .actions .chips button{flex:0 0 auto;gap:4px;font-weight:800;padding:8px 12px}
+#atlas .partner{gap:7px}
+#atlas .partner button{min-height:32px;padding:5px 10px}
+#atlas .partner button.on{background:var(--foam);color:var(--ink)}
+#atlas button.launch{width:100px;height:100px;display:flex;flex-direction:column;border-radius:100%;border:4px solid #ffef9a;gap:1px;font-size:17px;font-weight:900;color:#643114;background:linear-gradient(155deg,#fff282,#ffc937 62%,#ffa530);box-shadow:inset 0 -7px #f79420,0 6px 0 #a6541b,0 12px 30px #05203966}
+.launch svg{width:34px;height:34px}
+#atlas .under{gap:8px;margin:6px auto 0}
+#atlas .grounded{color:#fff;background:var(--glass);border-radius:14px;padding:8px}
+#atlas .won,.won .console>.panel{animation:pop .45s ease-out}
+.won .console>.panel{position:absolute;right:3vw;bottom:13%;text-align:center;max-width:23vw}
+#atlas .panel,#atlas .intro,dialog{background:linear-gradient(155deg,#103c58ef,#071f39f7);color:#f5ffff;border:1px solid #acebff3d;box-shadow:0 16px 60px #00192d66;border-radius:28px}
+#atlas .panel p,#atlas .intro p,#atlas .link,#atlas .nextPractice,.panel #readback,.actions .end label,.log li small,.entry,dialog .link,dialog .result>span,.manual{color:#c3eeff}
+#atlas .primary,dialog .primary,#atlas .chips .on{background:#ffda58;color:#102b42;box-shadow:0 4px #bb7028;border-radius:28px;font-weight:800}
+#atlas .outline,dialog .outline,dialog .chips button,#atlas .landing .chips button:not(.on){background:#174967;color:#fff;border:1px solid #ffffff45;border-radius:24px}
+dialog .chips .on{background:#ffda58;color:var(--ink)}
+dialog header{background:#0d3450;z-index:2;border:0}
+dialog article{line-height:1.7}
+dialog::backdrop{background:#01152894;backdrop-filter:blur(8px)}
+dialog dt,dialog h3,.manual{color:#ffde7b}
+#recordmap{background:#115778;border-radius:18px}
+.crew .intro,.crew .landing .hint,.crew .kicker{display:none}
+#atlas.crew .landing{display:block;margin:8svh auto;width:min(470px,96%);text-align:center}
+.crew .landing .panel,.crew .cover{padding:28px}
+.crew .landing form{text-align:left}
+.crew .landing .panel h2{font-size:24px}
+.crew .landing .chips{justify-content:center}
+.crew .cover{margin:16svh auto;max-width:470px}
+.crew .bar .link,.crew .mapcol>.link{background:#052e4dd9;border-radius:20px;padding:6px 14px}
+#atlas.crew.playing{--size:min(65svh,47vw)}
+#atlas.crew .turnbar{background:none;margin:7px 0}
+#atlas.crew .mission{top:16%;align-items:flex-start;gap:2px;left:2vw;width:22vw}
+#atlas.crew .pin{background:#042a47d9;color:white;border-radius:20px;font-size:14px;padding:7px 12px}
+#atlas.crew .picked{background:#ffda58;color:#132d48;box-shadow:none}
+#atlas.crew .fleet{left:2vw;bottom:11%}
+.crew .console>.panel:not(.controls,.spectator){position:absolute;right:1vw;top:14%;width:25vw;max-height:82%;overflow:auto;padding:16px}
+.crew .mapcol .pocket,.crew .mapcol>.link{position:absolute;top:103%;font-size:14px;padding:6px 10px}
+.crew .mapcol>.link{right:0}.crew .pocket{left:0;flex-wrap:wrap}
+.crew .end{flex-wrap:wrap}
+#atlas .end button{padding:10px}
+#atlas .end label{color:white}
+#atlas.study main{color:#133644;background:#eff7f7;max-width:1080px;padding:20px;border-radius:24px}
+.study .panel a,.study .panel h3,.study .panel span{color:#c7faff}
+#notice{background:#092d46;color:white}
+@keyframes pop{from{opacity:.3;scale:.92}to{opacity:1;scale:1}}
+@keyframes shine{0%,100%{opacity:0;transform:translate(-7px,7px) scale(.2)}50%{opacity:.65;transform:translate(12px,0) scale(1.3)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-2px) rotate(3deg)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes beacon{0%{transform:scale(.7)}100%{transform:scale(1.3);opacity:0}}
+@keyframes flow{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+@media(max-width:1140px){#atlas .shipname{display:none}#atlas .fleet{width:23vw}#atlas .queue i svg{width:85%}}
+@media(max-width:940px),(max-aspect-ratio:6/5){
+ body:before{background-size:cover,auto 100%;background-position:center}
+ #atlas.playing,#atlas.crew.playing{--size:min(95vw,53svh,560px)}
+ #atlas.playing main{height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 8px 15px}
+ #atlas .gamegrid{display:flex;flex-direction:column;align-items:center;width:100%;gap:5px}
+ #atlas .mapcol,#atlas .mission,#atlas .fleet,#atlas .actions,#atlas .under,#atlas .console>.panel,#atlas.crew .mapcol .pocket,#atlas.crew .mapcol>.link{position:relative;inset:auto;transform:none;max-width:none}
+ #atlas .mapcol{width:var(--size);order:1}
+ #atlas .mission,#atlas.crew .mission{width:100%;max-width:580px;position:relative;inset:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:9px;font-size:14px}
+ #atlas .mission .task,#atlas .mission b,#atlas .mission .counter,#atlas .mission small{font-size:14px;padding:3px 5px}
+ #atlas .console{order:2;max-width:540px;margin:0 auto;width:100%}
+ #atlas .fleet,#atlas.crew .fleet{width:100%;position:relative;inset:auto;gap:5px}
+ #atlas .shiprow{padding:4px 8px}
+ #atlas .shiprow.selected{transform:none}
+ #atlas .shipname{display:block}
+ #atlas .token{width:25px;height:25px;font-size:15px}
+ #atlas .queue i{height:24px}
+ #atlas .queue small{font-size:12px}
+ #atlas .controls,#atlas .spectator{display:grid;grid-template-columns:1fr minmax(120px,36%);gap:10px;align-items:center}
+ #atlas .spectator{display:block}
+ #atlas .actions{width:100%;gap:8px}
+ #atlas .actions .chips{gap:4px}
+ #atlas .actions .chips button,#atlas .partner button{min-width:33px;min-height:33px;padding:5px 7px;font-size:14px}
+ #atlas .chips svg{width:16px}
+ #atlas button.launch{width:95%;height:54px;font-size:16px;border-width:2px;flex-direction:row;border-radius:32px;gap:5px}
+ .launch svg{width:24px;height:24px}
+ #atlas .under{position:absolute;top:calc(100% + 5px);right:50%;transform:translateX(50%);padding-bottom:12px}
+ #atlas .mapTools{top:0;right:-1%}
+ #atlas .signal{position:relative;inset:auto;transform:none;margin:-7px auto 3px}
+ #atlas.crew .console>.panel{width:100%;position:relative;inset:auto;max-height:none}
+ #atlas.crew .mapcol .pocket,#atlas.crew .mapcol>.link{display:inline-flex;position:relative;inset:auto;margin:4px;font-size:13px}
+ #atlas.crew .pin{font-size:13px;padding:5px 7px;width:auto}
+ #atlas.crew .mission{gap:4px}
+ .crew .end{margin:0}
+ #atlas .sky{height:57px;padding:8px 14px}
+ .sky .route{position:static;transform:none;gap:0}
+ .route a{font-size:14px;padding:8px 12px}
+ .sky .crest{display:none}
+ .round{min-width:36px;min-height:36px}
+}
+@media(max-width:560px){
+ body:before{background-size:cover,144% 100%;background-position:center}
+ #atlas .mapcol{background:radial-gradient(ellipse,#0454743b,#003e661c 64%,transparent 73%)}
+ #atlas .shipname{display:none}
+ #atlas .queue i svg{width:85%}
+ #atlas .mission svg{width:17px}
+ #atlas .route a svg{display:none}
+ #atlas .bar select{padding-block:5px}
+ #atlas.playing{--size:min(98vw,51svh)}
+ #atlas.crew .mapcol{width:min(95vw,43svh)}
+ #atlas .controls{gap:6px;grid-template-columns:minmax(0,1fr) 132px}
+ #atlas .signal b{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+@media(min-width:941px) and (min-aspect-ratio:6/5){
+ #atlas .fleet{left:1.4vw;width:min(21vw,315px)}
+ #atlas.crew .fleet{left:1.5vw;width:min(21.5vw,310px)}
+ #atlas.solo .mission{left:2vw;padding:12px 16px;background:radial-gradient(ellipse at 45% 45%,#002544de 5%,#002e5263 58%,transparent 72%);border-radius:45px}
+}
+
+
+#atlas.crew{background:none;padding-top:0}
+#atlas .under{flex-wrap:nowrap}
+#atlas .under .round{flex-shrink:0}
+@media(max-width:940px),(max-aspect-ratio:6/5){
+ #atlas.crew .landing{margin:4svh auto}
+ #atlas.crew .landing .panel{padding:18px}
+ #atlas .actions .under{position:static;transform:none;gap:5px;padding-bottom:0}
+ #atlas .actions .under button{width:30px;height:34px;min-height:34px;min-width:28px;padding:6px}
+ #atlas .console>.panel:not(.controls) .under{position:static;transform:none}
+ #atlas .actions .chips{flex-wrap:wrap}
+}
+@media(max-width:560px){
+ #atlas.crew .landing .chips{gap:3px}
+ #atlas.crew .landing .chips button{font-size:13px;padding:6px 9px}
+ #atlas .actions .under{gap:3px}
+ #atlas .mission{background:radial-gradient(ellipse,#02345799,transparent 73%)}
+ #atlas .queue{gap:2px}
+ #atlas .gamegrid{gap:8px}
+}
+
+
+/* Highlight the prefixes being edited without revealing the ship's path. */
+.harbor-badge{display:inline-block;vertical-align:middle;margin:-2px 7px 0 0}
+#atlas .shiprow .queue{min-width:0}
+#atlas .queue i svg{width:100%;max-width:23px;height:100%}
+#atlas .longq .shipname{display:none}
+#atlas .qlen{display:grid;place-items:center;border-radius:50%;background:#03213a9c;color:#fff2b4;height:23px;min-width:23px;font-size:13px;line-height:1;font-variant-numeric:tabular-nums}
+#atlas .picker{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:100%}
+#atlas .picker button{border-radius:14px;background:#073451e8;box-shadow:0 3px 0 #021930,inset 0 1px #ffffff3b;color:#ecfbff;min-width:38px;height:38px;padding:4px 8px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
+#atlas .picker button.on:enabled{color:#042d46;background:#72f6d6;box-shadow:0 3px #21817d,inset 0 1px #fff}
+#atlas .picker button:disabled{cursor:default;opacity:.85;background:#123149;color:#b4c7d3;text-decoration:line-through;text-decoration-thickness:2px;box-shadow:inset 0 0 0 1px #a5d2ed58}
+#atlas .picker.extend svg{width:22px;height:22px}
+#atlas .picker.trade{display:grid;grid-template-columns:repeat(3,1fr)}
+#atlas .picker.trade button{letter-spacing:1px}
+@media(min-width:941px) and (max-width:1330px){#atlas .shiprow{padding:5px;gap:3px}#atlas .shiprow .shipname{display:none}}
+@media(max-width:940px),(max-aspect-ratio:6/5){
+ #atlas .shiprow{gap:4px}
+ #atlas .picker{gap:5px}
+ #atlas .picker button{height:34px;min-width:36px;font-size:14px;padding:4px 6px}
+ #atlas .picker.trade{grid-template-columns:repeat(2,1fr)}
+ #atlas .picker.trade button{min-width:54px}
+}
+@media(max-width:475px){
+ #atlas .shiprow.longq{border-radius:22px}
+ #atlas .longq .queue{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px}
+ #atlas .longq .queue i{width:100%;height:21px}
+ #atlas .shiprow{padding:4px;gap:3px}
+ #atlas .shiprow .token{min-width:24px;width:24px;height:24px}
+ #atlas .qlen{height:20px;min-width:20px;font-size:12px}
+}

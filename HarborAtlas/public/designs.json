@@ -1,0 +1,167 @@
+[
+  {
+    "key": "routes",
+    "title": "노선도 해도",
+    "concept": "섬은 기호, 수동 이동은 실선, 해류는 점선으로 읽는다. 각 선박의 순환 화살표와 현재 길이를 보드 가까이에 둔다.",
+    "benefit": "도착 칸을 예측하고 첫째와 둘째 화살표를 비교하기 쉽다.",
+    "tradeoff": "기호만 두면 섬의 개성이 약해져 항구 이름과 실루엣이 필요하다.",
+    "games": [
+      [
+        "Mini Metro",
+        "https://dinopoloclub.com/games/mini-metro/",
+        "역을 도형으로, 노선을 색 있는 선으로 그려 교차점에서도 경로를 따라갈 수 있다.",
+        "turn576610953view0"
+      ],
+      [
+        "Mini Motorways",
+        "https://dinopoloclub.com/press/mini-motorways/",
+        "건물과 도로를 평면 지도 위에 올려 연결 관계를 지도 안에서 확인한다.",
+        "turn768912322view0"
+      ],
+      [
+        "Ticket to Ride",
+        "https://www.marmaladegamestudio.com/games/ticket-to-ride",
+        "도시 이름 옆에 노선 구간을 그려 출발지와 목적지를 같은 판에서 찾는다.",
+        "turn448996490view0"
+      ],
+      [
+        "Railbound",
+        "https://afterburn.itch.io/railbound",
+        "번호가 붙은 객차와 선로를 함께 보여 줘 도착 순서를 출발 전에 검토한다.",
+        "turn706746092view0"
+      ]
+    ]
+  },
+  {
+    "key": "islands",
+    "title": "섬 디오라마",
+    "concept": "섬마다 다른 실루엣을 주고 배의 이동을 짧게 재생한다. 조작 중에는 격자를 선명하게 한다.",
+    "benefit": "항구와 배를 알아보고 지나온 섬을 풍경으로 기억하기 좋다.",
+    "tradeoff": "입체물에 가려지는 칸과 비슷한 배경색은 정확한 방향 판단을 어렵게 한다.",
+    "games": [
+      [
+        "Dorfromantik",
+        "https://www.toukana.com/dorfromantik/presskit",
+        "타일에 그려진 숲과 강이 이웃 타일로 이어져 접점이 풍경 속에 드러난다.",
+        "turn297259398view0"
+      ],
+      [
+        "Townscaper",
+        "https://rawfury.com/games/townscaper/",
+        "화면 가장자리의 색 팔레트와 바다 위 건물을 나눠 주 조작 대상을 강조한다.",
+        "turn700044816view0"
+      ],
+      [
+        "ISLANDERS",
+        "https://playislanders.com/islanders1",
+        "넓은 여백 속에 섬 하나를 두고 배치 위치와 주변 건물을 살펴보게 한다.",
+        "turn114467029view0"
+      ],
+      [
+        "Terra Nil",
+        "https://store.steampowered.com/app/1593030/Terra_Nil/",
+        "척박한 땅이 초록 지대로 바뀌는 모습 자체가 작업 결과를 전달한다.",
+        "turn400037820view0"
+      ]
+    ]
+  },
+  {
+    "key": "bridge",
+    "title": "선박 관제실",
+    "concept": "현재 배와 공개 목표는 중앙에, 라운드·남은 조작·방금 발동한 효과는 고정 영역에 둔다.",
+    "benefit": "교환할 화살표를 비교하고 조작 후 발동한 효과를 확인할 수 있다.",
+    "tradeoff": "휴대전화에서는 패널이 보드를 밀어내므로 결정에 필요한 값만 남겨야 한다.",
+    "games": [
+      [
+        "Into the Breach",
+        "https://store.steampowered.com/app/590380/Into_the_Breach/",
+        "다음 공격의 위치와 방향을 격자 위에 미리 표시한다.",
+        "turn999253413view0"
+      ],
+      [
+        "Slay the Spire",
+        "https://store.steampowered.com/app/646570/Slay_the_Spire/",
+        "분기 지도에서 선은 경로를, 지점별 그림은 그곳에서 만날 사건을 보여 준다.",
+        "turn585813262view0"
+      ],
+      [
+        "FTL: Faster Than Light",
+        "https://store.steampowered.com/app/212680/FTL_Faster_Than_Light/",
+        "함선 단면과 계통별 상태를 나란히 두어 어느 부분에 개입할지 판단하게 한다.",
+        "turn122517985view0"
+      ],
+      [
+        "Balatro",
+        "https://store.steampowered.com/app/2379780/Balatro/",
+        "점수를 만드는 칩과 배수를 구분해 현재 수치와 목표 점수를 비교할 수 있다.",
+        "turn739584277view0"
+      ]
+    ]
+  },
+  {
+    "key": "daily",
+    "title": "오늘의 항해 일지",
+    "concept": "날짜, 한 판, 조작, 결과 순서로 좁은 세로 지면을 만들고 완료 기록은 기호로 압축한다.",
+    "benefit": "오늘의 문제를 바로 시작하고 끝난 뒤 기록을 확인하기 좋다.",
+    "tradeoff": "여럿이 보는 동안 개인 목표와 차례를 함께 보여 줄 자리가 부족하다.",
+    "games": [
+      [
+        "Wordle",
+        "https://apps.apple.com/us/app/nyt-games-wordle-crossword/id307569751",
+        "시도마다 한 줄을 남기고 글자 칸의 색으로 결과를 되짚게 한다.",
+        "turn551652106view0"
+      ],
+      [
+        "Connections",
+        "https://thenewyorktimeshelpcenter.helpjuice.com/360011158491-New-York-Times-Games/28525912587924-Connections",
+        "네 단어로 정답 묶음을 만들면 색과 범주 이름으로 완료 상태를 보여 준다.",
+        "turn250053728view0"
+      ],
+      [
+        "Threes!",
+        "https://store.steampowered.com/app/1818570/Threes/",
+        "작은 숫자 보드와 다음 타일 표시를 가까이 배치해 한 번의 조작에 집중시킨다.",
+        "turn913320702view0"
+      ],
+      [
+        "Baba Is You",
+        "https://hempuli.itch.io/baba",
+        "규칙을 보드 위의 단어 블록으로 표현해 판과 규칙을 함께 읽는다.",
+        "turn704490383view0"
+      ]
+    ]
+  },
+  {
+    "key": "crew",
+    "title": "교대 갑판",
+    "concept": "공유하는 배·공개 목표를 크게 두고, 개인 목표는 자기 차례에만 열어 본다.",
+    "benefit": "여럿이 한 기기를 넘길 때 공개 정보와 다음 사람의 비밀 목표를 구분한다.",
+    "tradeoff": "단독 퍼즐에는 차례 표시와 가림 화면이 불필요하다.",
+    "games": [
+      [
+        "Overcooked! 2",
+        "https://www.team17.com/games/overcooked-2",
+        "공동 작업 공간 위에 주문표를 고정해 참가자가 같은 목표를 확인한다.",
+        "turn484588829view0"
+      ],
+      [
+        "Keep Talking and Nobody Explodes",
+        "https://keeptalkinggame.com/presskit/sheet.php",
+        "조작하는 사람과 매뉴얼을 보는 사람에게 서로 다른 정보를 제공한다.",
+        "turn611344690view0"
+      ],
+      [
+        "Unrailed!",
+        "https://store.daedalic.com/games/unrailed",
+        "한 화면의 기차와 선로 끝을 모두가 보며 다음 작업 위치를 공유한다.",
+        "turn282578015view0"
+      ],
+      [
+        "Spaceteam",
+        "https://sleepingbeastgames.com/projects/spaceteam/",
+        "각자의 기기에 지시문과 조작판이 따로 표시되어 상대에게 말할 정보가 생긴다.",
+        "turn244145434view0"
+      ]
+    ]
+  }
+]
