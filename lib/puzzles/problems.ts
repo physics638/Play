@@ -9,8 +9,8 @@ import { codeProblem } from "./secret-code";
 import originalBoards from "./fence-bank.json";
 import largeBoards from "./fence-large.json";
 
-export function makeProblem(game: PuzzleId, round: number, mode: FenceMode, previous: PuzzleRecord[], slots = 5, now = Date.now()): {problem:Problem; solution:number[]} {
-  if (game!=="russian-roulette"&&game!=="piggy-bank"&&game!=="card-janggi"&&isExtraGame(game)) return makeExtraProblem(game, round, now);
+export function makeProblem(game: PuzzleId, round: number, mode: FenceMode, previous: PuzzleRecord[], slots = 5, now = Date.now(), linkShape?: number): {problem:Problem; solution:number[]} {
+  if (game!=="russian-roulette"&&game!=="piggy-bank"&&game!=="card-janggi"&&isExtraGame(game)) return makeExtraProblem(game, round, now, linkShape);
   if (game === "symmetry") return symmetryProblem(round);
   if (game === "secret-code") {
     const first = previous[0]?.problem;

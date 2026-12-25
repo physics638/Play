@@ -5,17 +5,18 @@ import { isExtraGame } from "@/lib/extra-games";
 import { env } from "cloudflare:workers";
 import { addSeat, GameError, makeRoom, nameFor, newSeat, randomIndex, removeLobbySeat } from "@/lib/heavy13";
 import type { Move } from "@/lib/heavy13";
+import { isLinkShape } from "@/lib/link-layouts";
 import { isFenceMode, isGame, supportsSize } from "@/lib/game-catalog";
 import { isWallGame } from "@/lib/wall-go";
 import type { WallAction } from "@/lib/wall-go";
 import type { PuzzleMove } from "@/lib/puzzles/model";
-import { playTable, readyTable, startTable, tableView, tickTable } from "@/lib/table-engine";
+import { playTable, readyTable, startTable, switchTable, tableView, tickTable } from "@/lib/table-engine";
 import type { TableRoom } from "@/lib/table-engine";
 
 export const dynamic = "force-dynamic";
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const TTL = 24 * 60 * 60 * 1000;
-type RequestData = { op?: string; code?: string; name?: string; size?: number; game?: unknown; fenceMode?: unknown; towerGoal?:unknown; round?: number; matchId?: string; move?: Move | PuzzleMove | WallAction | VersusMove | SpecialMove; phase?: string };
+type RequestData = { op?: string; code?: string; name?: string; size?: number; game?: unknown; fenceMode?: unknown; towerGoal?:unknown; linkShape?:unknown; round?: number; matchId?: string; move?: Move | PuzzleMove | WallAction | VersusMove | SpecialMove; phase?: string };
 type RecordRow = { code: string; state: string; revision: number };
 const missing = () => new GameError("방을 찾을 수 없어요. 초대 코드나 링크를 확인해 주세요.", 404);
 function reply(data: unknown, status = 200) {
@@ -54,6 +55,7 @@ async function create(db: D1Database, data: RequestData, key: string, now: numbe
     const me = newSeat(name, key), room: TableRoom = { ...makeRoom(code, data.size, me), game, solo };
     if (game === "loop-fence" && isFenceMode(mode)) room.fenceMode = mode;
     if(game==="equation-tower"&&!solo&&isTowerGoal(goal))room.towerGoal=goal;
+    if(game==="color-link"&&isLinkShape(data.linkShape))room.linkShape=data.linkShape;
     if (solo) startTable(room, now);
     const inserted = await db.prepare("INSERT OR IGNORE INTO game_rooms (code, creator, revision, expires_at, state) VALUES (?, ?, 1, ?, ?)")
       .bind(code, key, now + TTL, JSON.stringify(room)).run();
@@ -99,6 +101,16 @@ async function access(db: D1Database, data: RequestData, key: string) {
       case "leave":
         if (room.phase === "lobby") { removeLobbySeat(room, me.id); changed = true; left = true; }
         break;
+      case "switch": {
+        if (room.host !== me.id) throw new GameError("방장이 게임을 바꿀 수 있어요.", 403);
+        if (!isGame(data.game)) throw new GameError("게임을 선택해 주세요.");
+        const nextFence = isFenceMode(data.fenceMode) ? data.fenceMode : undefined;
+        const nextGoal = isTowerGoal(data.towerGoal) ? data.towerGoal : undefined;
+        const nextShape = isLinkShape(data.linkShape) ? data.linkShape : undefined;
+        switchTable(room, data.game, { fenceMode: nextFence, towerGoal: nextGoal, linkShape: nextShape });
+        changed = true;
+        break;
+      }
       default:
         throw new GameError("지원하지 않는 요청이에요.");
     }

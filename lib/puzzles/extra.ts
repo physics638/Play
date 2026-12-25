@@ -66,9 +66,9 @@ function testFlags(problem: FlagsProblem, path: Flag[]) {
     path.filter(flag=>flag.diagonal).length===problem.diagonal &&
     new Set(path.map(flag=>flag.shape)).size===problem.shapes;
 }
-export function makeExtraProblem(game: Exclude<ExtraId,"russian-roulette"|"piggy-bank"|"card-janggi">, round: number, now:number) {
+export function makeExtraProblem(game: Exclude<ExtraId,"russian-roulette"|"piggy-bank"|"card-janggi">, round: number, now:number, linkShape?:number) {
   if (game==="equation-traffic") return createEquation(round);
-  if (game==="color-link") return createLink(round);
+  if (game==="color-link") return createLink(round,linkShape);
   if (game==="equation-tower") return createBundle(round+2,true);
   if (game==="hidden-word") return createWord(round);
   return createFlagRecall(now);

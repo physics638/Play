@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, CSSProperties } from "react";
-import { ArrowUpRight, BookOpen, Compass, Eye, Play, CircleDot, Gauge, Layers, LayoutGrid, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
+import { ArrowUpRight, BookOpen, Compass, Eye, Play, CircleDot, Gauge, Layers, LayoutGrid, Smartphone, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
 import { profile, SIZES } from "@/lib/heavy13";
 import { ORIGINAL_GAMES } from "@/lib/original-catalog";
 
@@ -10,6 +10,7 @@ export function Brand() {
 }
 export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () => void; leave: () => void }) {
   const [sound,toggle]=useState(false);
+  const [haptic,setHaptic]=useState(false);
   const [highContrast,setHighContrast]=useState(false);
   const [settings,setSettings]=useState(false);
   const [originalsOpen,setOriginalsOpen]=useState(false);
@@ -17,9 +18,19 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
   useEffect(()=>{
     try{
       toggle(localStorage.getItem("play-audio")==="1");
+      setHaptic(localStorage.getItem("play-haptic")==="1");
       setHighContrast(localStorage.getItem("play-contrast")==="1");
     }catch{}
   },[]);
+  useEffect(()=>{
+    if(!haptic)return;
+    function buzz(e:Event){
+      const target=(e.target as Element)?.closest("button,label,[role=button],.wg-cell");
+      if(!target||target.hasAttribute("disabled"))return;
+      try{navigator.vibrate?.(12);}catch{}
+    }
+    document.addEventListener("click",buzz,true);return()=>document.removeEventListener("click",buzz,true);
+  },[haptic]);
   useEffect(()=>{
     document.documentElement.dataset.contrast = highContrast ? "high" : "";
   },[highContrast]);
@@ -65,6 +76,9 @@ export function Header({ inRoom, guide, leave }: { inRoom: boolean; guide?: () =
       <div className="preferences">
         <button type="button" aria-label="소리" aria-pressed={sound} onClick={()=>{toggle(!sound);try{localStorage.setItem("play-audio",sound?"0":"1")}catch{}}}>
           {sound?<Volume2 size={20}/>:<VolumeX size={20}/>}<span>소리</span><span className="switch-state">{sound?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>
+        </button>
+        <button type="button" aria-label="진동 피드백" aria-pressed={haptic} onClick={()=>{const next=!haptic;setHaptic(next);try{localStorage.setItem("play-haptic",next?"1":"0")}catch{}}}>
+          <Smartphone size={20}/><span>진동 피드백</span><span className="switch-state">{haptic?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>
         </button>
         <button type="button" aria-label="고대비 화면" aria-pressed={highContrast} onClick={()=>{const next=!highContrast;setHighContrast(next);try{localStorage.setItem("play-contrast",next?"1":"0")}catch{}}}>
           <Eye size={20}/><span>고대비 화면</span><span className="switch-state">{highContrast?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>

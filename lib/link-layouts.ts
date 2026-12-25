@@ -17,6 +17,10 @@ const shapes=[
 ] as const;
 
 export const linkLayoutCount=shapes.length;
+export const linkLayoutNames=shapes.map(s=>s.name);
+export function isLinkShape(value:unknown):value is number {
+  return typeof value==="number"&&Number.isInteger(value)&&value>=0&&value<linkLayoutCount;
+}
 export function linkLayout(index:number){
   const shape=shapes[index];
   return {name:shape.name,side:shape.side,blocked:Array.from({length:shape.side**2},(_,cell)=>cell)

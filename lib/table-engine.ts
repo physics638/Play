@@ -9,7 +9,7 @@ import { correctExtraMove, isExtraProblem, validExtraMove } from "./puzzles/extr
 import { acknowledge, advanceClock, GameError, REVEAL_MS, startMatch, submit, visible } from "./heavy13";
 import type { Move, Seat } from "./heavy13";
 import type { FenceMode, GameId, PuzzleId } from "./game-catalog";
-import { PUZZLE_ROUNDS, puzzleSeconds } from "./game-catalog";
+import { isGame, PUZZLE_ROUNDS, puzzleSeconds, supportsSize } from "./game-catalog";
 import { layout, isSymmetricAnswer } from "./puzzles/symmetry";
 import { makeProblem } from "./puzzles/problems";
 import type { GameView, Problem, Progress, PuzzleMove, PuzzleRecord } from "./puzzles/model";
@@ -20,13 +20,13 @@ import { playWallTable, startWallTable, tickWallTable, wallView } from "./wall-t
 import type { WallRoom } from "./wall-table";
 
 type PuzzleState = { problem:Problem; solution:number[]; players:Record<string,Progress>; records:PuzzleRecord[] };
-export type TableRoom = WallRoom & { game?:GameId; fenceMode?:FenceMode; solo?:boolean; puzzle?:PuzzleState; versus?:VersusState; special?:SpecialState; towerGoal?:TowerGoal; wordHands?:number[][] };
+export type TableRoom = WallRoom & { game?:GameId; fenceMode?:FenceMode; linkShape?:number; solo?:boolean; puzzle?:PuzzleState; versus?:VersusState; special?:SpecialState; towerGoal?:TowerGoal; wordHands?:number[][] };
 function nextPuzzle(room:TableRoom,round:number,now:number) {
   const game=room.game as PuzzleId, mode=room.fenceMode??"course";
   const records=round===1?[]:room.puzzle!.records;
   const prior=room.puzzle?.problem;
   const slots=round>1&&prior?.kind==="secret-code"?(prior.slots??4):5;
-  const {problem,solution}=makeProblem(game,round,mode,records,slots,now);
+  const {problem,solution}=makeProblem(game,round,mode,records,slots,now,room.linkShape);
   const players:Record<string,Progress>={};
   for(const seat of room.seats)players[seat.id]={attempts:0,status:"trying",values:[],points:0};
   room.puzzle={problem,solution,players,records};
@@ -154,6 +154,35 @@ export function readyTable(room:TableRoom,id:string,now:number) {
   if(room.ready.length!==room.seats.length)return;
   if(room.phase==="finished")startTable(room,now);
   else nextPuzzle(room,room.round+1,now);
+}
+export function switchTable(room:TableRoom,game:GameId,opts?:{fenceMode?:FenceMode;towerGoal?:TowerGoal;linkShape?:number}) {
+  if(room.solo)throw new GameError("혼자 연습 방에서는 게임을 바꿀 수 없어요.");
+  if(room.phase!=="lobby"&&room.phase!=="finished")throw new GameError("대기실이나 게임 종료 후에만 게임을 바꿀 수 있어요.",409);
+  if(!isGame(game))throw new GameError("게임을 선택해 주세요.");
+  if(!supportsSize(game,room.size))throw new GameError("현재 인원("+room.size+"인)으로 플레이할 수 있는 게임을 골라 주세요.");
+  room.game=game;
+  room.phase="lobby";
+  room.round=0;
+  room.matchId="";
+  room.until=0;
+  room.ready=[];
+  room.pending={};
+  room.history=[];
+  room.piles=[];
+  room.puzzle=undefined;
+  room.versus=undefined;
+  room.special=undefined;
+  room.wall=undefined;
+  room.wordHands=undefined;
+  room.fenceMode=game==="loop-fence"?(opts?.fenceMode??room.fenceMode??"course"):undefined;
+  room.towerGoal=game==="equation-tower"?(opts?.towerGoal??10):undefined;
+  room.linkShape=game==="color-link"?opts?.linkShape:undefined;
+  for(const seat of room.seats){
+    seat.score=0;
+    seat.hand=[];
+    seat.rainbow=0;
+    seat.pass=0;
+  }
 }
 export function tableView(room:TableRoom,id:string):GameView {
   if(room.wall)return wallView(room,id);

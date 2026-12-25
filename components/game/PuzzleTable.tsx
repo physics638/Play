@@ -37,8 +37,26 @@ export function PuzzleTable({view:v,busy,error,seconds,clockOffset,exit,guide,ru
   const storageKey=["piece-puzzle",v.code,v.matchId,v.round,v.me.id].join(":");
   const [draft,setDraft]=useState<Draft>({values:me.values,marks:[]}),[undo,setUndo]=useState<Draft[]>([]),[tool,setTool]=useState<FenceTool>("line"),[skip,setSkip]=useState(false),[loaded,setLoaded]=useState(false);
   const [showMine,setShowMine]=useState(false);
-  const [bestInfo,setBestInfo]=useState<{best:number;isNew:boolean}|null>(null);
+  const [bestInfo,setBestInfo]=useState<{best:number;bestTime:number|null;isNew:boolean}|null>(null);
+  const timerKey=["play-timer",v.code,v.matchId].join(":");
+  const [elapsedSec,setElapsedSec]=useState(0);
+  const formatTime=(sec:number)=>Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
   useEffect(()=>{setShowMine(false);},[v.round,v.phase]);
+  useEffect(()=>{
+    if(!v.solo)return;
+    try{const raw=sessionStorage.getItem(timerKey);const n=raw?Number(raw):0;setElapsedSec(Number.isFinite(n)&&n>=0?Math.floor(n):0);}catch{}
+  },[v.solo,timerKey]);
+  useEffect(()=>{
+    if(!v.solo||!choosing||me.status!=="trying")return;
+    const id=setInterval(()=>{
+      setElapsedSec(prev=>{
+        const next=prev+1;
+        try{sessionStorage.setItem(timerKey,String(next));}catch{}
+        return next;
+      });
+    },1000);
+    return()=>clearInterval(id);
+  },[v.solo,choosing,me.status,timerKey]);
   useEffect(()=>{
     try{const raw=sessionStorage.getItem(storageKey);if(raw){const val=JSON.parse(raw) as Draft;if(Array.isArray(val?.values)&&Array.isArray(val.marks))setDraft(val);}}catch{/* Storage is optional. */}
     setLoaded(true);
@@ -65,23 +83,38 @@ export function PuzzleTable({view:v,busy,error,seconds,clockOffset,exit,guide,ru
   useEffect(()=>{
     if(!over||!v.solo){setBestInfo(null);return;}
     const key="play-best:"+v.game;
+    const timeKey="play-best-time:"+v.game;
     const score=own.score;
+    let totalTime=elapsedSec;
+    try{const raw=sessionStorage.getItem(timerKey);if(raw){const n=Number(raw);if(Number.isFinite(n)&&n>=0)totalTime=Math.max(totalTime,Math.floor(n));}}catch{}
     try{
       const prevRaw=localStorage.getItem(key);
       const prev=prevRaw===null?-Infinity:Number(prevRaw);
+      const prevTimeRaw=localStorage.getItem(timeKey);
+      const prevTime=prevTimeRaw!==null&&Number.isFinite(Number(prevTimeRaw))?Number(prevTimeRaw):null;
       const best=Number.isFinite(prev)?Math.max(prev,score):score;
-      const isNew=score>0&&(!Number.isFinite(prev)||score>prev);
+      let bestTime=prevTime;
+      let isNew=false;
+      if(!Number.isFinite(prev)||score>prev){
+        bestTime=totalTime;
+        isNew=score>0;
+      }else if(score===prev&&(prevTime===null||totalTime<prevTime)){
+        bestTime=totalTime;
+        isNew=score>0;
+      }
       localStorage.setItem(key,String(best));
-      setBestInfo({best,isNew});
-    }catch{setBestInfo({best:score,isNew:false});}
-  },[over,v.solo,v.game,own.score]);
+      if(bestTime!==null)localStorage.setItem(timeKey,String(bestTime));
+      setBestInfo({best,bestTime,isNew});
+    }catch{setBestInfo({best:score,bestTime:totalTime,isNew:false});}
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[over,v.solo,v.game,own.score,timerKey]);
   return <main className={"wrap game-main puzzle-table theme-"+v.game}>
     <div className="room-line"><span><i className="tiny-dot"/>{v.solo?"연습 테이블":"온라인 테이블"}<span className="room-divider">/</span><b>{v.solo?"혼자 풀이":v.code}</b></span><button className="text-btn" onClick={exit}><DoorOpen size={15}/>로비로</button></div>
     <div className="game-heading"><div><div className="eyeline"><i className="tiny-dot"/>{over?"최종 결과":"개인 퍼즐전"}</div><h1>{GAMES[v.game].name}</h1></div><div className="round-wrap"><span>ROUND</span><b>{String(v.round).padStart(2,"0")}<small> / {String(PUZZLE_ROUNDS).padStart(2,"0")}</small></b></div></div>
     <div className="round-track" aria-label={v.round+"라운드"}>{Array.from({length:PUZZLE_ROUNDS},(_,i)=><i key={i} className={i+1<v.round||over?"done":i+1===v.round?"current":""}/>)}</div>
-    {over&&<section className="winner-panel"><div className="winner-medal"><Trophy size={30}/></div><div><div className="eyeline">{v.solo?"연습 결과":ranked.filter(s=>s.score===ranked[0].score).length>1?"공동 우승":"우승"}</div><h2>{ranked.filter(s=>s.score===ranked[0].score).map(s=>s.name).join(" · ")}</h2><p>누적 {ranked[0].score}점 / {tower&&!v.solo?12:maxAttempts*PUZZLE_ROUNDS}점{v.solo&&bestInfo&&<> · 최고 기록 {bestInfo.best}점{bestInfo.isNew&&<strong className="best-badge">새 최고 기록!</strong>}</>}</p></div></section>}
+    {over&&<section className="winner-panel"><div className="winner-medal"><Trophy size={30}/></div><div><div className="eyeline">{v.solo?"연습 결과":ranked.filter(s=>s.score===ranked[0].score).length>1?"공동 우승":"우승"}</div><h2>{ranked.filter(s=>s.score===ranked[0].score).map(s=>s.name).join(" · ")}</h2><p>누적 {ranked[0].score}점 / {tower&&!v.solo?12:maxAttempts*PUZZLE_ROUNDS}점{v.solo&&<> · 풀이 {formatTime(elapsedSec)}</>}{v.solo&&bestInfo&&<> · 최고 기록 {bestInfo.best}점{bestInfo.bestTime!==null&&<> (최단 {formatTime(bestInfo.bestTime)})</>}{bestInfo.isNew&&<strong className="best-badge">새 최고 기록!</strong>}</>}</p></div></section>}
     <div className="match-grid"><div className="main-stack"><section className="panel puzzle-panel">
-      <PanelTitle icon={code?<KeyRound/>:p.kind==="symmetry"||isExtraProblem(p)?<Shapes/>:<Fence/>} end={choosing?<span className={"time-tag"+(!v.solo&&seconds<=10?" urgent":"")}><Clock3 size={14}/>{v.solo?"시간 제한 없음":Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")}</span>:undefined}>{choosing?(code?"코드 해독":p.kind==="symmetry"?"대칭 모양 만들기":isExtraProblem(p)?"문제 풀기":"울타리 그리기"):v.round+(p.kind==="symmetry"||isExtraProblem(p)?"라운드 정답 예시":"라운드 정답")}</PanelTitle>
+      <PanelTitle icon={code?<KeyRound/>:p.kind==="symmetry"||isExtraProblem(p)?<Shapes/>:<Fence/>} end={choosing?<span className={"time-tag"+(!v.solo&&seconds<=10?" urgent":"")}><Clock3 size={14}/>{v.solo?"시간 제한 없음 · "+formatTime(elapsedSec):formatTime(seconds)}</span>:undefined}>{choosing?(code?"코드 해독":p.kind==="symmetry"?"대칭 모양 만들기":isExtraProblem(p)?"문제 풀기":"울타리 그리기"):v.round+(p.kind==="symmetry"||isExtraProblem(p)?"라운드 정답 예시":"라운드 정답")}</PanelTitle>
       {open&&<>{isExtraProblem(p)?<ExtraBoard problem={p} values={draft.values} attempts={me.attempts} clockOffset={clockOffset} disabled={busy} towerLimit={me.estimate} feedback={me.feedback} change={needsEstimate?undefined:values=>commit({values,marks:[]})}/>:p.kind==="symmetry"?<SymmetryBoard problem={p} values={draft.values} change={values=>commit({values,marks:[]})} disabled={busy}/>:p.kind==="secret-code"?<>
         <div className="tray-label"><h3>해독 단서</h3><small>{p.clues.length}개</small></div><ol className="clues">{p.clues.map((clue,i)=><li key={clue.key}><span>{String(i+1).padStart(2,"0")}</span><CodeClue clue={clue}/></li>)}</ol>
         <CodeCards slots={p.slots??4} cards={p.cards} selected={draft.values} busy={busy} change={values=>commit({values,marks:[]})}/></>:<>

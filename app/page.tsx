@@ -15,6 +15,7 @@ import { Table } from "@/components/game/Table";
 import { acknowledge, addSeat, isSize, makeRoom, newSeat, startMatch, submit, visible } from "@/lib/heavy13";
 import { practiceMove } from "@/lib/practice-move";
 import type { Move, PlayerCount } from "@/lib/heavy13";
+import { isLinkShape } from "@/lib/link-layouts";
 import { isWallGame } from "@/lib/wall-go";
 import type { WallAction } from "@/lib/wall-go";
 import { startWallTable, playWallTable, wallView } from "@/lib/wall-table";
@@ -56,7 +57,7 @@ async function call(token:string, body:Record<string,unknown>, signal?:AbortSign
 }
 function message(e:unknown) {return e instanceof ApiError||e instanceof Error&&!["TypeError","TimeoutError","AbortError"].includes(e.name)?e.message:"연결이 지연되고 있어요. 인터넷 연결을 확인해 주세요.";}
 export default function Home() {
-  const [game,setGame]=useState<GameId>("heavy13"), [fenceMode,setFenceMode]=useState<FenceMode>(DEFAULT_FENCE);
+  const [game,setGame]=useState<GameId>("heavy13"), [fenceMode,setFenceMode]=useState<FenceMode>(DEFAULT_FENCE), [linkShape,setLinkShape]=useState<number|"random">("random");
   const [upcoming,setUpcoming]=useState<UpcomingId|null>(null);
   const [size,setSize]=useState<PlayerCount>(4), [nickname,setNickname]=useState(""), [invited,setInvited]=useState(""), [resumeCode,setResumeCode]=useState("");
   const [sharedMatch,setSharedMatch]=useState<{game:GameId;size:PlayerCount}|null>(null);
@@ -69,7 +70,16 @@ export default function Home() {
   const accept=useCallback((packet:Packet,token:string)=>{
     if(tokenRef.current!==token || !packet.room || packet.revision<revision.current)return;
     offset.current=packet.now-Date.now();setNow(packet.now);
-    if(packet.revision!==revision.current){revision.current=packet.revision;setView(packet.room);setGame(packet.room.game);setUpcoming(null);}
+    if(packet.revision!==revision.current){
+      revision.current=packet.revision;setView(packet.room);setGame(packet.room.game);setUpcoming(null);
+      if(typeof location!=="undefined"&&!packet.room.solo){
+        const q=new URLSearchParams(location.search);
+        if(q.get("room")===packet.room.code&&q.get("game")!==packet.room.game){
+          q.set("game",packet.room.game);
+          history.replaceState(history.state,"",location.pathname+"?"+q);
+        }
+      }
+    }
     setConnection("");
   },[]);
   const reset=useCallback(()=>{
@@ -103,6 +113,7 @@ export default function Home() {
       history.replaceState({...history.state,lobbyGame:isGame(preferred)||isUpcoming(preferred)?preferred:"heavy13"},"");
     }
     const choice=saved("fence-mode"), mode=choice==="course"?choice:Number(choice);if(isFenceMode(mode))setFenceMode(mode);
+    const lsRaw=saved("link-shape");if(lsRaw&&lsRaw!=="random"){const lsNum=Number(lsRaw);if(isLinkShape(lsNum))setLinkShape(lsNum);}else setLinkShape("random");
     const n=Number(saved("size"));if(n===2||isSize(n))setSize(n);
     try {
       const r=JSON.parse(saved("shared-wall",true)) as WallRoom;
@@ -165,11 +176,11 @@ export default function Home() {
     if(locked.current || (upcoming && entry.mode!=="join"))return;
     locked.current=true;setBusy(true);setError("");setConnection("");
     const code=entry.code.toUpperCase().trim();
-    const pendingKey=entry.mode==="join"?"joining:"+code:[entry.mode,entry.game,entry.game==="loop-fence"?entry.fenceMode:"",entry.size,entry.towerGoal??"",entry.name.trim()].join(":");
+    const pendingKey=entry.mode==="join"?"joining:"+code:[entry.mode,entry.game,entry.game==="loop-fence"?entry.fenceMode:"",entry.game==="color-link"?(entry.linkShape??""):"",entry.size,entry.towerGoal??"",entry.name.trim()].join(":");
     const token=(entry.mode==="join"&&saved("seat:"+code))||saved(pendingKey,true)||secret();
     save(pendingKey,token,true);
     try{
-      const packet=await call(token,{op:entry.mode,code,name:entry.name.trim(),size:entry.size,game:entry.game,towerGoal:entry.towerGoal,fenceMode:entry.game==="loop-fence"?entry.fenceMode:undefined});
+      const packet=await call(token,{op:entry.mode,code,name:entry.name.trim(),size:entry.size,game:entry.game,towerGoal:entry.towerGoal,fenceMode:entry.game==="loop-fence"?entry.fenceMode:undefined,linkShape:entry.game==="color-link"&&typeof entry.linkShape==="number"?entry.linkShape:undefined});
       const room=packet.room;
       if(entry.mode!=="practice"){save("nickname",entry.name.trim());setNickname(entry.name.trim());}
       recordRecent(room.game);
@@ -198,7 +209,7 @@ export default function Home() {
       return;
     }
     if(game!=="heavy13"){
-      void enter({mode:"practice",game,size:effectiveSize,fenceMode,name:name.trim()||"나",code:""});
+      void enter({mode:"practice",game,size:effectiveSize,fenceMode,linkShape:game==="color-link"&&typeof linkShape==="number"?linkShape:undefined,name:name.trim()||"나",code:""});
       return;
     }
     try{
@@ -258,11 +269,28 @@ export default function Home() {
     const value=what==="code"?view.code:inviteUrl;
     try{await navigator.clipboard.writeText(value);notify(what==="code"?"방 코드를 복사했어요.":"초대 링크를 복사했어요.");}catch{setCopyText(value);}
   }
+  async function switchGame(nextGame:GameId){
+    if(!session||!view||locked.current)return;
+    locked.current=true;setBusy(true);setError("");
+    try{
+      const packet=await call(session.token,{
+        op:"switch",
+        code:session.code,
+        game:nextGame,
+        fenceMode:nextGame==="loop-fence"?fenceMode:undefined,
+        towerGoal:nextGame==="equation-tower"?10:undefined,
+        linkShape:nextGame==="color-link"&&typeof linkShape==="number"?linkShape:undefined,
+      });
+      accept(packet,session.token);
+      notify("게임을 "+GAMES[nextGame].name+"(으)로 바꿨어요.");
+    }catch(e){setError(message(e));}
+    finally{locked.current=false;setBusy(false);}
+  }
   const askLeave=()=>{if(view)setLeaving(true);else home();};
   return <><Header inRoom={!!view} guide={view||!upcoming?()=>setGuide(true):undefined} leave={askLeave}/>
-    {view?<Table key={view.code+"-"+view.matchId+"-"+view.round} view={view} practice={isPractice} busy={busy} error={error||connection} clockOffset={offset.current} seconds={Math.max(0,Math.ceil((view.until-now)/1000))} run={act} exit={askLeave} copy={copy} guide={()=>setGuide(true)}/>
+    {view?<Table key={view.code+"-"+view.matchId+"-"+view.round} view={view} practice={isPractice} busy={busy} error={error||connection} clockOffset={offset.current} seconds={Math.max(0,Math.ceil((view.until-now)/1000))} run={act} exit={askLeave} copy={copy} guide={()=>setGuide(true)} switchGame={!isPractice&&!view.solo&&view.host===view.me.id?switchGame:undefined}/>
     :session&&!connection?<main className="wrap restoring"><LoaderCircle className="spin"/>내 자리로 돌아가는 중…</main>
-    :<Lobby game={game} upcoming={upcoming} fenceMode={fenceMode} setFenceMode={mode=>{setFenceMode(mode);save("fence-mode",String(mode));setError("");}} select={selectLobby} size={effectiveSize} setSize={n=>{setSize(n);save("size",String(n));}} clear={()=>setError("")} invited={invited} nickname={nickname} busy={busy} error={error||connection} onSubmit={enter} onGuide={()=>setGuide(true)} practice={startPractice} sharedResume={sharedMatch?.game===game?GAMES[game].name+" "+sharedMatch.size+"인 한 기기 대국":""} resumeShared={()=>{if(sharedMatch){visit("?table=shared&game="+sharedMatch.game);fromUrl();}}} resumeCode={resumeCode} resume={()=>{visit("?room="+resumeCode);fromUrl();}}/>}
+    :<Lobby game={game} upcoming={upcoming} fenceMode={fenceMode} setFenceMode={mode=>{setFenceMode(mode);save("fence-mode",String(mode));setError("");}} linkShape={linkShape} setLinkShape={shape=>{setLinkShape(shape);save("link-shape",String(shape));}} select={selectLobby} size={effectiveSize} setSize={n=>{setSize(n);save("size",String(n));}} clear={()=>setError("")} invited={invited} nickname={nickname} busy={busy} error={error||connection} onSubmit={enter} onGuide={()=>setGuide(true)} practice={startPractice} sharedResume={sharedMatch?.game===game?GAMES[game].name+" "+sharedMatch.size+"인 한 기기 대국":""} resumeShared={()=>{if(sharedMatch){visit("?table=shared&game="+sharedMatch.game);fromUrl();}}} resumeCode={resumeCode} resume={()=>{visit("?room="+resumeCode);fromUrl();}}/>}
     {guide&&<Rulebook game={view?.game??game} fenceMode={view?.fenceMode??fenceMode} slots={view?.puzzle?.problem.kind==="secret-code"?view.puzzle.problem.slots??4:5} legacyCode={view?.puzzle?.problem.kind==="secret-code"&&view.puzzle.problem.cards.length!==CODE_ROUNDS[view.round-1]?.cards} classicHeavy={!!view&&view.phase!=="lobby"&&view.riskLane==null} close={()=>setGuide(false)}/>}
     {leaving&&<Dialog title="게임 로비로 돌아갈까요?" close={()=>setLeaving(false)}><p className="confirm-text">{isPractice&&view?.wall?"방금 확정한 수까지 저장했어요. 같은 탭에서 대국을 이어갈 수 있어요.":isPractice||view?.solo?"이번 연습 게임을 종료합니다.":view?.phase==="lobby"?"내 자리가 비워집니다. 대기 중인 방장은 다음 참가자에게 넘어갑니다.":"같은 브라우저에서 초대 링크를 열면 이 자리로 돌아올 수 있어요."}</p><div className="dialog-actions"><button className="secondary" onClick={()=>setLeaving(false)}>계속 머물기</button><button className="primary" disabled={busy} onClick={leave}>로비로 돌아가기</button></div></Dialog>}
     {copyText&&<Dialog title="친구에게 공유하기" close={()=>setCopyText("")}><p className="confirm-text">아래 내용을 선택해 복사하세요.</p><input className="copy-value" readOnly value={copyText} onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()} autoFocus/></Dialog>}

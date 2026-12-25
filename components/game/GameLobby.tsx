@@ -2,12 +2,13 @@
 import { towerGoals } from "@/lib/special";
 import type { TowerGoal } from "@/lib/special";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, DoorOpen, Hash, Layers, Play, RotateCcw, Search, Shapes, Shuffle, Trophy, UserRound, UsersRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, DoorOpen, Hash, Layers, Play, RotateCcw, Search, Shapes, Shuffle, Star, Trophy, UserRound, UsersRound } from "lucide-react";
 import { CODE_ROUNDS, FENCE_MODES, GAMES, codeDeckProgression, fenceLabel, gameSetup, gameSizes, isGame } from "@/lib/game-catalog";
 import type { FenceMode, GameId } from "@/lib/game-catalog";
 import { BROADCAST_GAMES } from "@/lib/broadcast-games";
 import { LobbyShelf, countLabel, palettes } from "./LobbyShelf";
 import type { ShelfGroup } from "./LobbyShelf";
+import { linkLayoutNames } from "@/lib/link-layouts";
 import { LOBBY_GAME_IDS, lobbyCard } from "@/lib/lobby-catalog";
 import type { LobbyGameId, UpcomingId } from "@/lib/lobby-catalog";
 import { ORIGINAL_GAMES } from "@/lib/original-catalog";
@@ -18,8 +19,8 @@ import { WallRules } from "./WallRules";
 import type { PlayerCount } from "@/lib/heavy13";
 import { Alert, Dialog, HeavyRulebook, PanelTitle } from "./Lobby";
 
-export type Entry={mode:"create"|"join"|"practice";name:string;size:PlayerCount;code:string;game:GameId;fenceMode:FenceMode;towerGoal?:TowerGoal};
-type Props={game:GameId;upcoming:UpcomingId|null;fenceMode:FenceMode;setFenceMode:(mode:FenceMode)=>void;select:(id:LobbyGameId,showNotice?:boolean)=>void;size:PlayerCount;setSize:(n:PlayerCount)=>void;nickname:string;invited:string;busy:boolean;error:string;clear:()=>void;onSubmit:(entry:Entry)=>void;onGuide:()=>void;practice:(name:string)=>void;resumeCode:string;resume:()=>void;sharedResume:string;resumeShared:()=>void};
+export type Entry={mode:"create"|"join"|"practice";name:string;size:PlayerCount;code:string;game:GameId;fenceMode:FenceMode;towerGoal?:TowerGoal;linkShape?:number};
+type Props={game:GameId;upcoming:UpcomingId|null;fenceMode:FenceMode;setFenceMode:(mode:FenceMode)=>void;linkShape:number|"random";setLinkShape:(v:number|"random")=>void;select:(id:LobbyGameId,showNotice?:boolean)=>void;size:PlayerCount;setSize:(n:PlayerCount)=>void;nickname:string;invited:string;busy:boolean;error:string;clear:()=>void;onSubmit:(entry:Entry)=>void;onGuide:()=>void;practice:(name:string)=>void;resumeCode:string;resume:()=>void;sharedResume:string;resumeShared:()=>void};
 
 export function Rulebook({game,fenceMode,slots=5,legacyCode=false,classicHeavy=false,close}:{game:GameId;fenceMode:FenceMode;slots?:number;legacyCode?:boolean;classicHeavy?:boolean;close:()=>void}) {
   if(isExtraGame(game))return <Dialog title={GAMES[game].name+" 규칙서"} close={close}>
@@ -109,7 +110,7 @@ function matchSize(id: LobbyGameId, filter: SizeFilter) {
   if (filter === "3–4인") return sizes.includes(3) || sizes.includes(4);
   return sizes.includes(5) || sizes.includes(6);
 }
-export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,nickname,invited,busy,error,clear,onSubmit,onGuide,practice,resumeCode,resume,sharedResume,resumeShared}:Props) {
+export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,linkShape,setLinkShape,nickname,invited,busy,error,clear,onSubmit,onGuide,practice,resumeCode,resume,sharedResume,resumeShared}:Props) {
   const [name,setName]=useState(nickname),[code,setCode]=useState(invited),[join,setJoin]=useState(!!invited);
   const [localError,setLocalError]=useState("");
   const [catalogOpen,setCatalogOpen]=useState(false);
@@ -117,6 +118,7 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
   const [genreFilter,setGenreFilter]=useState<GenreFilter>("전체");
   const [sizeFilter,setSizeFilter]=useState<SizeFilter>("전체");
   const [recentIds,setRecentIds]=useState<GameId[]>([]);
+  const [favorites,setFavorites]=useState<GameId[]>([]);
   useEffect(()=>{if(nickname)setName(nickname);},[nickname]);
   useEffect(()=>{if(invited){setCode(invited);setJoin(true);}},[invited]);
   useEffect(()=>{
@@ -126,7 +128,19 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
       const parsed=raw?JSON.parse(raw):[];
       setRecentIds((Array.isArray(parsed)?parsed:[]).filter((x):x is GameId=>isGame(x)).slice(0,4));
     }catch{setRecentIds([]);}
+    try{
+      const raw=localStorage.getItem("pieceroom13:favorites");
+      const parsed=raw?JSON.parse(raw):[];
+      setFavorites((Array.isArray(parsed)?parsed:[]).filter((x):x is GameId=>isGame(x)));
+    }catch{setFavorites([]);}
   },[catalogOpen]);
+  function toggleFavorite(id:GameId){
+    setFavorites(prev=>{
+      const next=prev.includes(id)?prev.filter(x=>x!==id):[id,...prev];
+      try{localStorage.setItem("pieceroom13:favorites",JSON.stringify(next));}catch{}
+      return next;
+    });
+  }
   const [group,setGroup]=useState<ShelfGroup>("play");
   const [towerGoal,setTowerGoal]=useState<TowerGoal>(10);
   const [activeOriginal,setActiveOriginal]=useState<OriginalGame|null>(null);
@@ -180,6 +194,7 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
           <div className="chip-row" role="group" aria-label="장르 필터">{GENRE_FILTERS.map(g=><button key={g} type="button" aria-pressed={genreFilter===g} onClick={()=>setGenreFilter(g)}>{g}</button>)}</div>
           <div className="chip-row" role="group" aria-label="인원 필터">{SIZE_FILTERS.map(s=><button key={s} type="button" aria-pressed={sizeFilter===s} onClick={()=>setSizeFilter(s)}>{s}</button>)}</div>
         </div>
+        {!trimmedQuery&&favorites.length>0&&genreFilter==="전체"&&sizeFilter==="전체"&&<div className="catalog-recent catalog-favorites"><strong>즐겨찾기</strong><div>{favorites.map(id=><button key={id} type="button" onClick={()=>openCard(id)}><Star size={12} fill="currentColor"/>{GAMES[id].name}</button>)}</div></div>}
         {!trimmedQuery&&recentIds.length>0&&genreFilter==="전체"&&sizeFilter==="전체"&&<div className="catalog-recent"><strong>최근 플레이</strong><div>{recentIds.map(id=><button key={id} type="button" onClick={()=>openCard(id)}>{GAMES[id].name}</button>)}</div></div>}
         {filteredOriginals.length>0&&<div className="catalog-section">
           <div className="catalog-section-head"><span className="catalog-section-tag original">PLAY original</span></div>
@@ -195,14 +210,18 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
           <div className="catalog-grid">
             {filteredCatalog.map(id=>{
               const card=lobbyCard(id), soon=!isGame(id), tone=palettes[LOBBY_GAME_IDS.indexOf(id)%palettes.length];
-              return <button key={id} type="button" className={"catalog-item"+(soon?" upcoming":"")} onClick={()=>openCard(id)}>
-                <div className="catalog-thumb"><img src={card.image} alt="" loading="lazy"/>{soon&&<span>준비 중</span>}</div>
-                <div className="catalog-item-body">
-                  <small style={{color:tone}}>{card.genre}</small>
-                  <strong>{card.name}</strong>
-                  <span>{countLabel(id)}</span>
-                </div>
-              </button>;
+              const fav=!soon&&favorites.includes(id);
+              return <div key={id} className="catalog-card-wrap">
+                <button type="button" className={"catalog-item"+(soon?" upcoming":"")} onClick={()=>openCard(id)}>
+                  <div className="catalog-thumb"><img src={card.image} alt="" loading="lazy"/>{soon&&<span>준비 중</span>}</div>
+                  <div className="catalog-item-body">
+                    <small style={{color:tone}}>{card.genre}</small>
+                    <strong>{card.name}</strong>
+                    <span>{countLabel(id)}</span>
+                  </div>
+                </button>
+                {!soon&&<button type="button" className={"fav-star"+(fav?" on":"")} aria-label={card.name+(fav?" 즐겨찾기 해제":" 즐겨찾기 추가")} aria-pressed={fav} onClick={()=>toggleFavorite(id)}><Star size={14} fill={fav?"currentColor":"none"}/></button>}
+              </div>;
             })}
           </div>
         </div>}
@@ -232,7 +251,7 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
       <form noValidate onSubmit={e=>{
         e.preventDefault();
         if(!name.trim()){setLocalError("닉네임을 입력해 주세요. 입력칸 오른쪽 랜덤 버튼으로도 바로 정할 수 있어요.");document.getElementById("nick")?.focus();return;}
-        setLocalError("");onSubmit({mode:"create",game,size,fenceMode,name,code:"",towerGoal:game==="equation-tower"?towerGoal:undefined});
+        setLocalError("");onSubmit({mode:"create",game,size,fenceMode,name,code:"",towerGoal:game==="equation-tower"?towerGoal:undefined,linkShape:game==="color-link"&&typeof linkShape==="number"?linkShape:undefined});
       }}>
         <div className="setup-fields">{sizes.length===1?<div className="solo-count-badge"><UsersRound size={16}/><span><b>{sizes[0]}인 전용</b> · 두 사람이 마주 앉아 겨루는 게임</span></div>:<fieldset className="count-field"><legend>플레이 인원</legend><div className={isWallGame(game)?"counts wall-counts":"counts"}>{sizes.map(n=><label className={"count"+(size===n?" active":"")} key={n}>
           <input type="radio" name="size" aria-label={n+"인"} checked={size===n} onChange={()=>{setSize(n);clearAllErrors();}}/><span className="mini-table" aria-hidden="true"><i/>{Array.from({length:n},(_,j)=>{const a=-Math.PI/2+j*2*Math.PI/n;return <b key={j} style={{left:(50+Math.cos(a)*43)+"%",top:(50+Math.sin(a)*41)+"%"}}/>;})}</span><span className="count-value">{n}인</span>
@@ -243,6 +262,10 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
           </label>)}
         </fieldset>}
         {game==="loop-fence"&&<FenceOptions mode={fenceMode} change={setFenceMode}/>}
+        {game==="color-link"&&<fieldset className="link-shape-field count-field"><legend>모양 판</legend><div className="link-shape-chips">
+          <button type="button" aria-pressed={linkShape==="random"} onClick={()=>setLinkShape("random")}>무작위</button>
+          {linkLayoutNames.map((label,idx)=><button key={label} type="button" aria-pressed={linkShape===idx} onClick={()=>setLinkShape(idx)}>{label}</button>)}
+        </div></fieldset>}
         <Alert>{localError||error}</Alert>
         <div className="setup-actions">
           <button type="button" className="secondary practice-button" disabled={busy} title={isWallGame(game)?"같은 기기에서 차례대로 번갈아 둡니다":"혼자 규칙을 익히며 연습합니다"} onClick={()=>practice(name)}><Play size={16} fill="currentColor"/>{isWallGame(game)?"한 기기 대전":"혼자 연습"}</button>

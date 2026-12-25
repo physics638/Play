@@ -66,14 +66,16 @@ function createClassicPractice(round:number) {
   }))};
   return {problem,solution:encodeLink(problem,paths)};
 }
-export function createLink(round:number) {
-  const selected=randomIndex(linkLayoutCount);
+export function createLink(round:number,shapeIndex?:number) {
+  const forced=shapeIndex!==undefined&&Number.isInteger(shapeIndex)&&shapeIndex>=0&&shapeIndex<linkLayoutCount;
+  const selected=forced?shapeIndex:randomIndex(linkLayoutCount);
   for(let variation=0;variation<linkLayoutCount;variation++){
     const layout=linkLayout((selected+variation)%linkLayoutCount);
     const blocked=new Set(layout.blocked), cells=layout.side**2;
     const neighbors=Array.from({length:cells},(_,cell)=>[cell-layout.side,cell-1,cell+1,cell+layout.side]
       .filter(next=>next>=0&&next<cells&&!blocked.has(next)&&linkAdjacent(layout.side,cell,next)));
-    for(let attempt=0;attempt<20;attempt++){
+    const maxAttempts=forced&&variation===0?40:20;
+    for(let attempt=0;attempt<maxAttempts;attempt++){
       const available=new Set(Array.from({length:cells},(_,cell)=>cell).filter(cell=>!blocked.has(cell)));
       const paths:number[][]=[];
       while(paths.length<round+3){

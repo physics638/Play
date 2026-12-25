@@ -57,7 +57,7 @@ export function SignalTrailTable({view,state,busy,error,seconds,exit,guide,run}:
     <div className="room-line"><span><i className="tiny-dot"/>{view.solo?"혼자 연습":view.code}</span>
       <button type="button" className="text-btn" onClick={exit}><DoorOpen size={15}/>로비로</button>
     </div>
-    <div className="game-heading"><div><p className="eyeline">play 변형 · 신호 추적</p><h1>러시안 룰렛</h1></div>
+    <div className="game-heading"><div><p className="eyeline">신호 추적</p><h1>러시안 룰렛</h1></div>
       <div className="round-wrap"><span>ROUND</span><b>{view.round}<small> / {state.rounds}</small></b></div>
     </div>
     <div className="match-grid versus-grid trail-grid">
