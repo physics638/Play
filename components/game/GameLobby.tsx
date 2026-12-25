@@ -243,18 +243,6 @@ export function Lobby({game,upcoming,select,size,setSize,fenceMode,setFenceMode,
   });
   return <main className={"night-lobby theme-"+selected}>
     <LobbyShelf selected={selected} select={select} group={group} changeGroup={changeGroup} activate={openCard} activateOriginal={openOriginal} browse={browse}/>
-    <section className="quick-play">
-      <p aria-live="polite" aria-atomic="true">{group==="original"?originalCopy(ORIGINAL_GAMES[0].id,lang).summary:gameCopy(selected,lang).tagline}</p>
-      <div>
-        {group==="original"?<a className="quick-main" href={ORIGINAL_GAMES[0].href}><Play size={16} fill="currentColor"/>{t.playNow}</a>:<>
-          <button className="quick-main" type="button" disabled={busy} onClick={()=>openCard(selected)} aria-haspopup="dialog">
-            {pending?<><BookOpen size={17}/>{t.comingSoon}</>:<><UsersRound size={18}/>{t.createRoom}</>}
-          </button>
-          {!pending&&<button type="button" disabled={busy} onClick={()=>practice(name)}><Play size={14} fill="currentColor"/>{isWallGame(game)?t.sharedMatch:t.practice}</button>}
-          <button type="button" disabled={busy} onClick={()=>{clearAllErrors();setOrigin(undefined);setJoin(true)}} aria-haspopup="dialog"><DoorOpen size={17}/>{t.joinByCode}</button>
-        </>}
-      </div>
-    </section>
     {!join&&!setupOpen&&!activeOriginal&&<Alert>{error}</Alert>}
     {catalogOpen&&<Dialog title={t.browseAllTitle} close={()=>setCatalogOpen(false)}>
       <div className="catalog-modal">

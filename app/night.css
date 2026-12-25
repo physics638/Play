@@ -28,14 +28,7 @@ body>.topbar,body>main,.topbar,main.wrap,.night-lobby{position:relative}
 .deck-card strong{font-size:12cqw;line-height:1.12;color:#fff9e6;letter-spacing:-.065em;margin:10% 0 4%;font-weight:950;text-shadow:0 4px #100f26}
 .stats{font-size:5cqw;font-weight:700;display:flex;align-items:center;gap:6px}
 .deck-card i{position:absolute;bottom:2.2%;width:4%;aspect-ratio:1;transform:rotate(45deg);background:#ffdd92}
-.fan .step-back,.fan .step-forward{position:absolute;left:6%;z-index:15;width:50px;height:50px;display:grid;place-items:center;color:#fff7d6;background:#0c122cdb;border-radius:50%;border:1px solid #ffd9a284;box-shadow:0 6px 20px #020416aa;transition:transform .2s}
-.fan .step-forward{right:6%;left:auto}
-.fan .step-back:hover,.fan .step-forward:hover{transform:scale(1.12)}
-.pip-line,.quick,.extras,.deck-filter{display:flex;align-items:center;justify-content:center;gap:10px}
-.pip-line{gap:0;z-index:10}
-.pip-line button{padding:12px 6px}
-.pip-line i{display:block;width:6px;height:6px;border-radius:8px;background:#c7bad475;transition:width .25s}
-.pip-line [aria-current=true] i{width:25px;background:#ffc176;box-shadow:0 0 16px #ffc05b}
+.quick,.extras,.deck-filter{display:flex;align-items:center;justify-content:center;gap:10px}
 .deck-filter{position:absolute;top:5px;gap:4px;z-index:3}
 .deck-filter button{padding:7px 12px;color:#f2decb;font-size:14px;border-radius:30px}
 .deck-filter [aria-pressed=true]{background:#ffffff24;color:#ffdc98;font-weight:700}
@@ -163,8 +156,6 @@ body .game-main{width:min(1080px,94vw);padding:0 0 40px;--ink:#fff1d8;--quiet:#c
  .topbar .nav-guide,.topbar .nav-here{min-width:37px;min-height:37px;padding:6px}
  .night-lobby{--card:min(56vw,33svh);padding:28px 0 15px;min-height:calc(100svh - 64px)}
  .deck-filter{top:8px}
- .fan .step-back{left:3%}.fan .step-forward{right:3%}
- .fan .step-back,.fan .step-forward{width:39px;height:39px}
  .quick{gap:9px;margin-top:10px}
  body .quick button{font-size:15px;min-height:46px;padding:8px 18px}
  body .game-main{width:94vw}

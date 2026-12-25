@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useEffect } from 'react';
 import type { CSSProperties } from 'react';
-import { ChevronLeft, ChevronRight, Users, Sparkle, LayoutGrid, Clock3, Compass } from 'lucide-react';
+import { Users, Sparkle, LayoutGrid, Clock3, Compass } from 'lucide-react';
 import { gameSizes, isGame } from '@/lib/game-catalog';
 import { LOBBY_GAME_IDS, lobbyCard } from '@/lib/lobby-catalog';
 import type { LobbyGameId } from '@/lib/lobby-catalog';
@@ -41,12 +41,18 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
  const ids:readonly LobbyGameId[]=LOBBY_GAME_IDS;
  const index=isOriginal?0:Math.max(0,ids.indexOf(selected));
  const total=isOriginal?ORIGINAL_GAMES.length:ids.length;
- const swipe=useRef<number|null>(null),cancel=useRef(false);
+ const fan=useRef<HTMLDivElement>(null);
+ const swipe=useRef<number|null>(null),dragged=useRef(false);
  const turn=(by:number)=>{
    if(isOriginal||total<=1)return;
    select(ids[(index+total+by)%total]);
  };
  useEffect(warmCovers,[]);
+ useEffect(()=>{
+   if(fan.current?.contains(document.activeElement)){
+     fan.current.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true});
+   }
+ },[index]);
  useEffect(()=>{
    const key=(ev:KeyboardEvent)=>{
     if(document.querySelector("dialog[open]")||ev.metaKey||ev.ctrlKey||ev.altKey)return;
@@ -58,18 +64,30 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
    document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key);
  });
  return <div className="carousel">
-   <div className="fan" aria-label={t.selectGame} onTouchStart={e=>{swipe.current=e.touches[0].clientX;cancel.current=false}} onTouchEnd={e=>{
-    if(swipe.current===null)return;
-    const dx=e.changedTouches[0].clientX-swipe.current;
-    if(total>1&&Math.abs(dx)>38){cancel.current=true;turn(dx>0?-1:1);setTimeout(()=>cancel.current=false,250)}
-    swipe.current=null;
-   }}>
+   <div ref={fan} className="fan" aria-label={t.selectGame}
+    onPointerDown={e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      dragged.current=false;
+      if(total<=1)return;
+      swipe.current=e.clientX;
+      // Keep a tap on its card even when the pointer starts on the artwork.
+      const card=(e.target as Element).closest("button");
+      (card??e.currentTarget).setPointerCapture(e.pointerId);
+    }}
+    onPointerCancel={e=>{if(e.isPrimary)swipe.current=null}}
+    onPointerUp={e=>{
+      if(!e.isPrimary||swipe.current===null)return;
+      const dx=e.clientX-swipe.current;
+      swipe.current=null;
+      if(Math.abs(dx)>38){dragged.current=true;turn(dx>0?-1:1)}
+    }}
+    onClickCapture={e=>{if(dragged.current&&e.detail>0)e.stopPropagation()}}>
    {isOriginal?ORIGINAL_GAMES.map((orig,i)=>{
      const d=i-index;
      const oc=originalCopy(orig.id,lang);
      return <button type="button" key={"orig-"+orig.id} className="deck-card original-deck-card" aria-label={oc.name+" · PLAY original"} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={d===0?0:-1}
       style={{"--offset":d,"--lift":Math.abs(d),"--tone":orig.tone,zIndex:9-Math.abs(d)} as CSSProperties}
-      aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;activateOriginal(orig,event.currentTarget.getBoundingClientRect())}}>
+      aria-haspopup="dialog" onClick={event=>activateOriginal(orig,event.currentTarget.getBoundingClientRect())}>
        <span className="suit"><Compass size={16}/> PLAY original</span>
        <img src={orig.image} draggable="false" alt="" loading="eager" decoding="async" />
        <strong>{oc.name}</strong><span className="stats"><Users size={15}/> {oc.players}</span><i/>
@@ -79,18 +97,13 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
      const info=lobbyCard(id), soon=!isGame(id), copy=gameCopy(id,lang);
      return <button type="button" key={id} className={"deck-card"+(soon?" upcoming":"")} aria-label={copy.name+(soon?" · "+t.comingSoon:"")} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={d===0?0:-1}
       style={{"--offset":d,"--lift":Math.abs(d),"--tone":palettes[i%palettes.length],zIndex:9-Math.abs(d)} as CSSProperties}
-      aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;if(d!==0){select(id);return;}activate(id,event.currentTarget.getBoundingClientRect())}}>
+      aria-haspopup="dialog" onClick={event=>activate(id,event.currentTarget.getBoundingClientRect())}>
        <span className="suit"><Sparkle size={16} fill="currentColor"/> {copy.genre||info.genre}</span>
        <img src={info.image} draggable="false" alt="" loading="eager" decoding="async" />
        {soon&&<span className="soon-badge"><Clock3 size={13}/>{t.comingSoon}</span>}
        <strong>{copy.name}</strong><span className="stats">{soon?<Clock3 size={15}/>:<Users size={15}/>} {soon?t.comingSoon:formatPlayers(countLabel(id),lang)}</span><i/>
      </button>
    })}
-   </div>
-   <div className={"pip-nav"+(total<=1?" single":"")} aria-hidden={total<=1}>
-     {total>1&&<button type="button" className="step-back" onClick={()=>turn(-1)} aria-label={t.prevGame}><ChevronLeft/></button>}
-     <div className="pip-line" aria-label={t.selectGame}>{!isOriginal&&ids.map((id,i)=><button type="button" aria-label={gameCopy(id,lang).name} data-name={gameCopy(id,lang).name} aria-current={i===index} tabIndex={-1} key={id} onClick={()=>select(id)}><i/></button>)}</div>
-     {total>1&&<button type="button" className="step-forward" onClick={()=>turn(1)} aria-label={t.nextGame}><ChevronRight/></button>}
    </div>
    <div className="deck-filter">
      <button type="button" onClick={()=>changeGroup("play")} aria-pressed={group==="play"}>PLAY</button>
