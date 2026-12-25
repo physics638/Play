@@ -52,7 +52,7 @@ function surveyTurns(room:SignalRoom,state:SignalState){
 }
 function exhausted(state:SignalState){return Object.values(state.credits).filter(credit=>credit===0).length;}
 function actor(room:SignalRoom,state:SignalState){
-  return room.seats[(room.round-1+state.turn)%room.seats.length].id;
+  return room.seats[(room.initialLead+room.round-1+state.turn)%room.seats.length].id;
 }
 function homes(room:SignalRoom,count:number){
   return room.seats.map((seat,i)=>({id:seat.id,node:wrap(Math.floor(i*count/room.seats.length)+room.round-1,count)}));

@@ -6,7 +6,7 @@ import { nextVersus, playVersus, tickVersus, versusGame, visibleVersus } from ".
 import type { VersusMove, VersusState } from "./versus";
 import { recallEnds } from "./puzzles/flags";
 import { correctExtraMove, isExtraProblem, validExtraMove } from "./puzzles/extra";
-import { acknowledge, advanceClock, GameError, REVEAL_MS, startMatch, submit, visible } from "./heavy13";
+import { acknowledge, advanceClock, GameError, randomIndex, REVEAL_MS, startMatch, submit, visible } from "./heavy13";
 import type { Move, Seat } from "./heavy13";
 import type { FenceMode, GameId, PuzzleId } from "./game-catalog";
 import { isGame, PUZZLE_ROUNDS, puzzleSeconds, supportsSize } from "./game-catalog";
@@ -19,7 +19,7 @@ import { isWallGame } from "./wall-go";
 import { playWallTable, startWallTable, tickWallTable, wallView } from "./wall-table";
 import type { WallRoom } from "./wall-table";
 
-type PuzzleState = { problem:Problem; solution:number[]; players:Record<string,Progress>; records:PuzzleRecord[] };
+type PuzzleState = { recallOpen?:boolean; problem:Problem; solution:number[]; players:Record<string,Progress>; records:PuzzleRecord[] };
 export type TableRoom = WallRoom & { game?:GameId; fenceMode?:FenceMode; linkShape?:number; solo?:boolean; puzzle?:PuzzleState; versus?:VersusState; special?:SpecialState; towerGoal?:TowerGoal; wordHands?:number[][] };
 function nextPuzzle(room:TableRoom,round:number,now:number) {
   const game=room.game as PuzzleId, mode=room.fenceMode??"course";
@@ -37,6 +37,10 @@ export function startTable(room:TableRoom,now:number) {
   if(isWallGame(room.game)){startWallTable(room,now);return;}
   if(!room.game||room.game==="heavy13"){startMatch(room,now);return;}
   if(!room.solo&&room.seats.length!==room.size)throw new GameError("모든 플레이어가 입장하면 시작할 수 있어요.",409);
+  // Draw the first seat once, then rotate throughout the match and across rematches.
+  if(!room.solo&&(room.game==="color-link"||(room.game==="russian-roulette"&&room.size>=4))){
+    room.initialLead=room.matchId?(room.initialLead+1)%room.size:randomIndex(room.size);
+  }
   room.matchId=crypto.randomUUID(); for(const s of room.seats)s.score=0;
   room.special=undefined;
   if(usesSpecial(room.game,room.solo)){
@@ -118,6 +122,13 @@ export function tickTable(room:TableRoom,now:number) {
   if(room.special)return tickSpecial(room,now);
   if(room.versus)return tickVersus(room,now);
   if(!room.puzzle)return advanceClock(room,now);
+  // Publish the answer grid once, via the normal D1 revision and polling path.
+  const {problem,recallOpen}=room.puzzle;
+  if(room.phase==="choose"&&"sequence" in problem&&!recallOpen&&
+    now>=recallEnds(problem)&&(!room.until||now<room.until)){
+    room.puzzle.recallOpen=true;
+    return true;
+  }
   if(!room.until||now<room.until)return false;
   if(room.phase==="choose"){
     for(const me of Object.values(room.puzzle.players))if(me.status==="trying")me.status="timeout";
@@ -193,7 +204,11 @@ export function tableView(room:TableRoom,id:string):GameView {
   if(room.versus)v.versus=visibleVersus(room,id);
   if(room.puzzle) {
     const p=room.puzzle;
-    v.puzzle={problem:p.problem,me:p.players[id],records:p.records};
+    // No single live response contains both the memory reel and the candidates.
+    const problem=room.phase==="choose"&&"sequence" in p.problem
+      ? p.recallOpen?{...p.problem,sequence:[]}:{...p.problem,choices:[]}
+      : p.problem;
+    v.puzzle={problem,me:p.players[id],records:p.records};
     v.seats=v.seats.map(s=>({...s,locked:p.players[s.id].status!=="trying"}));
   }
   return v;

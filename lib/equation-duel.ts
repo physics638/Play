@@ -1,6 +1,6 @@
 import { GameError } from "./heavy13";
 import type { Room } from "./heavy13";
-import { decodeEquation, lampsFor, signalAttempts, validEquation, validProbe } from "./puzzles/equation-lights";
+import { createEquation, decodeEquation, lampsFor, signalAttempts, validEquation, validProbe } from "./puzzles/equation-lights";
 import type { EquationFeedback, EquationProblem } from "./puzzles/equation-lights";
 
 export const duelProblem:EquationProblem={kind:"equation-traffic",length:9};
@@ -13,11 +13,12 @@ export type EquationMove=
 type Guesses={rows:EquationFeedback[];done:boolean;points:number};
 export type EquationDuel={
   mode:"equation-duel";game:"equation-traffic"; stage:"set"|"guess"|"result";
+  autoTargets?:string[];
   answers:Record<string,number[]>; guesses:Record<string,Guesses>;
 };
 export type EquationView={
   mode:EquationDuel["mode"];game:EquationDuel["game"];stage:EquationDuel["stage"];
-  rounds:number;own:number[]|null;target:string;assigned:string;
+  rounds:number;automatic:boolean;own:number[]|null;target:string;assigned:string;
   solution:number[]|null;ready:number;active:boolean;me:Guesses;
 };
 
@@ -36,10 +37,13 @@ function complete(room:Room,state:EquationDuel,now:number){
   room.ready=[];room.until=room.phase==="finished"?0:now+25000;
 }
 function beginGuesses(room:Room,state:EquationDuel,now:number){
-  room.seats.forEach((seat,index)=>{
-    const target=room.seats[targetFor(room,index)].id;
-    state.guesses[seat.id].done=!state.answers[seat.id]||!state.answers[target];
-  });
+  // Missing setters sit out. Their opponents still get the full guessing window.
+  const missing=room.seats.filter(seat=>!state.answers[seat.id]);
+  state.autoTargets=missing.map(seat=>seat.id);
+  for(const seat of missing){
+    state.guesses[seat.id].done=true;
+    state.answers[seat.id]=createEquation(duelProblem.length-6).solution;
+  }
   if(Object.values(state.guesses).every(history=>history.done)){complete(room,state,now);return;}
   state.stage="guess";room.until=now+stageTime;
 }
@@ -75,7 +79,8 @@ export function visibleEquationDuel(room:Room,state:EquationDuel,id:string):Equa
   const target=room.seats[targetFor(room,index)].id;
   const assigned=room.seats.find((_,i)=>targetFor(room,i)===index)!.id;
   const me=state.guesses[id];
-  return {mode:state.mode,game:state.game,stage:state.stage,rounds,own:state.answers[id]??null,target,assigned,
+  return {mode:state.mode,game:state.game,stage:state.stage,rounds,automatic:!!state.autoTargets?.includes(target),
+    own:state.autoTargets?.includes(id)?null:state.answers[id]??null,target,assigned,
     solution:state.stage==="result"?state.answers[target]??null:null,
     ready:state.stage==="set"?Object.keys(state.answers).length:Object.values(state.guesses).filter(history=>history.done).length,
     active:state.stage==="guess"&&!me.done,me};

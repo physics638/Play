@@ -13,19 +13,17 @@ function CountryFlag({code,label}:{code:string;label?:string}) {
 export function FlagRecall({problem,values,disabled,change,clockOffset=0}:Props) {
   const [localNow,setNow]=useState(()=>Date.now());
   const now=localNow+clockOffset;
+  const ends=recallEnds(problem),interactive=!!change;
   useEffect(()=>{
-    if(!change)return;
-    const first=Date.now();
-    setNow(first);
-    if(first+clockOffset>=recallEnds(problem))return;
+    if(!interactive||Date.now()+clockOffset>=ends)return;
     const timer=setInterval(()=>{
       const time=Date.now();setNow(time);
-      if(time+clockOffset>=recallEnds(problem))clearInterval(timer);
+      if(time+clockOffset>=ends)clearInterval(timer);
     },60);
     return ()=>clearInterval(timer);
-  },[!!change,problem.starts,problem.speed,problem.sequence.length,clockOffset]);
+  },[interactive,ends,clockOffset]);
   const index=Math.floor((now-problem.starts)/problem.speed);
-  const showing=!!change&&index<problem.sequence.length;
+  const showing=interactive&&problem.sequence.length>0&&index<problem.sequence.length;
   const card=index>=0?problem.sequence[index]:undefined;
   if(showing)return <section className="flag-reveal" aria-label="국기 기억하기">
     <link rel="preload" as="image" href="/lobby/country-flags.webp"/>
@@ -33,6 +31,7 @@ export function FlagRecall({problem,values,disabled,change,clockOffset=0}:Props)
     {card?<CountryFlag code={card[0]} label={card[1]}/>:<strong>{Math.max(1,Math.ceil((problem.starts-now)/1000))}</strong>}
     <p>{problem.pickCount===undefined?"국기와 등장 순서를 기억하세요. 물어볼 순번은 국기를 모두 본 뒤 공개됩니다.":"어떤 국기가 나왔는지 기억하세요."}</p>
   </section>;
+  if(change&&!problem.choices.length)return <p role="status">후보 국기를 불러오는 중…</p>;
   if(problem.pickCount!==undefined)return <div className="extra-board">
     {change&&<div className="extra-target"><strong>방금 본 국기 중 다섯 개를 고르세요.</strong><p>등장 순서와 상관없이 맞히면 됩니다.{problem.fullCatalog&&" 아주 비슷한 두 국기는 한 개로 셉니다."}</p></div>}
     <div className={"recall-options flat-options"+(change&&problem.fullCatalog?" all-flags":"")} role="group" aria-label={change?"후보 국기":"정답 국기"} tabIndex={change&&problem.fullCatalog?0:undefined}>

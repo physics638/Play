@@ -67,7 +67,7 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
    {isOriginal?ORIGINAL_GAMES.map((orig,i)=>{
      const d=i-index;
      const oc=originalCopy(orig.id,lang);
-     return <button type="button" key={"orig-"+orig.id} className="deck-card original-deck-card" aria-label={oc.name+" · PLAY original"} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
+     return <button type="button" key={"orig-"+orig.id} className="deck-card original-deck-card" aria-label={oc.name+" · PLAY original"} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={d===0?0:-1}
       style={{"--offset":d,"--lift":Math.abs(d),"--tone":orig.tone,zIndex:9-Math.abs(d)} as CSSProperties}
       aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;activateOriginal(orig,event.currentTarget.getBoundingClientRect())}}>
        <span className="suit"><Compass size={16}/> PLAY original</span>
@@ -77,7 +77,7 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
    }):ids.map((id,i)=>{
      let d=(i-index+total)%total;if(d>total/2)d-=total;
      const info=lobbyCard(id), soon=!isGame(id), copy=gameCopy(id,lang);
-     return <button type="button" key={id} className={"deck-card"+(soon?" upcoming":"")} aria-label={copy.name+(soon?" · "+t.comingSoon:"")} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
+     return <button type="button" key={id} className={"deck-card"+(soon?" upcoming":"")} aria-label={copy.name+(soon?" · "+t.comingSoon:"")} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={d===0?0:-1}
       style={{"--offset":d,"--lift":Math.abs(d),"--tone":palettes[i%palettes.length],zIndex:9-Math.abs(d)} as CSSProperties}
       aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;if(d!==0){select(id);return;}activate(id,event.currentTarget.getBoundingClientRect())}}>
        <span className="suit"><Sparkle size={16} fill="currentColor"/> {copy.genre||info.genre}</span>
@@ -89,7 +89,7 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
    </div>
    <div className={"pip-nav"+(total<=1?" single":"")} aria-hidden={total<=1}>
      {total>1&&<button type="button" className="step-back" onClick={()=>turn(-1)} aria-label={t.prevGame}><ChevronLeft/></button>}
-     <div className="pip-line" aria-label={t.selectGame}>{!isOriginal&&ids.map((id,i)=><button type="button" aria-label={gameCopy(id,lang).name} data-name={gameCopy(id,lang).name} aria-current={i===index} key={id} onClick={()=>select(id)}><i/></button>)}</div>
+     <div className="pip-line" aria-label={t.selectGame}>{!isOriginal&&ids.map((id,i)=><button type="button" aria-label={gameCopy(id,lang).name} data-name={gameCopy(id,lang).name} aria-current={i===index} tabIndex={-1} key={id} onClick={()=>select(id)}><i/></button>)}</div>
      {total>1&&<button type="button" className="step-forward" onClick={()=>turn(1)} aria-label={t.nextGame}><ChevronRight/></button>}
    </div>
    <div className="deck-filter">

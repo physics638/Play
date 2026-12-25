@@ -99,8 +99,9 @@ function acceptBid(room:SpecialRoom,state:TowerRound,now:number){
   const seats=room.seats,opener=state.opener;
   if(opener===null)return;
   const offers=seats.map((seat,i)=>({i,bid:state.bids[seat.id]})).filter(entry=>entry.bid>0);
-  offers.sort((a,b)=>a.bid-b.bid||((a.i-opener+seats.length)%seats.length)-((b.i-opener+seats.length)%seats.length));
-  const best=offers[0];
+  const lowest=Math.min(...offers.map(entry=>entry.bid));
+  const tied=offers.filter(entry=>entry.bid===lowest);
+  const best=tied.length>1?tied[randomIndex(tied.length)]:tied[0];
   state.solver=best?.i??state.opener;
   state.limit=best?.bid??state.offer;
   state.stage="proof";room.until=now+100000;

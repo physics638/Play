@@ -448,3 +448,47 @@ dialog.dialog:not(.game-cover)::backdrop{animation:backdropFade .2s ease-out bot
 .link-shape-chips button{padding:5px 10px;border-radius:999px;border:1px solid #d2e2da;background:#fff;color:#35534e;font-size:12px;font-weight:700;transition:background .14s,border-color .14s,color .14s}
 .link-shape-chips button:hover{border-color:#238573}
 .link-shape-chips button[aria-pressed=true]{background:#d3f4e6;color:#0e5d50;border-color:#238573;box-shadow:inset 0 0 0 .5px #238573}
+
+/* Keep the primary actions within reach, including on a short phone. */
+.night-lobby {padding-bottom: 16px}
+.night-lobby .carousel {padding: 10px 0 0}
+.pip-nav.single {display:none}
+.quick-play {position:relative;z-index:2;text-align:center;width:min(100%,680px);padding:0 10px}
+.quick-play p {color:#133f36;font-size:clamp(15px,1.25vw,18px);font-weight:720;line-height:1.42;word-break:keep-all;text-wrap:balance;margin:12px auto 15px;text-shadow:0 1px 5px #fff}
+.quick-play>div {display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.quick-play :is(a,button),.catalog-empty button {
+ display:inline-flex;gap:7px;align-items:center;justify-content:center;
+ padding:0 20px;min-height:46px;border:1px solid #fff;border-radius:32px;
+ background:#fafff8;color:#164d43;box-shadow:0 3px #92b8a5,0 6px 13px #173e2f20;
+ font:inherit;font-weight:750;font-size:15px;text-decoration:none;cursor:pointer;
+}
+.quick-play .quick-main {background:#126456;color:white;border-color:#1a7467;box-shadow:0 3px #093e37,0 6px 14px #174c473d}
+.quick-play :is(a,button):hover {filter:brightness(1.07);transform:translateY(-1px)}
+.quick-play :is(a,button):active {transform:translateY(2px)}
+.night-lobby :is(button,a):focus-visible {outline:3px solid #102f33;outline-offset:4px}
+@media (min-width:800px) {
+ .night-lobby {--card:min(24vw,calc((100svh - 332px)/1.46),336px)}
+ .night-lobby .fan {height:calc(var(--card)*1.46 + 34px)}
+}
+@media (max-width:799px) {
+ .night-lobby {--card:min(63vw,40svh,300px)}
+ .quick-play>div {gap:6px}
+ .quick-play :is(a,button) {font-size:14px;min-height:44px;padding:0 12px;gap:4px}
+ .quick-play p {max-width:340px}
+ .night-lobby .pip-nav .step-back,.night-lobby .pip-nav .step-forward {width:42px;height:42px}
+}
+@media(max-width:370px) {
+ .quick-play :is(a,button) {font-size:13px;padding:0 9px}
+ .quick-play button:not(.quick-main) svg {display:none}
+}
+@media(max-height:580px) and (orientation:landscape) {
+ .night-lobby {--card:clamp(148px,34svh,200px)}
+}
+@media(max-width:799px) and (max-height:760px){
+ .night-lobby {--card:clamp(150px,calc((100svh - 340px)/1.66),60vw)}
+ .night-lobby .fan {height:calc(var(--card)*1.53 + 28px)}
+}
+@media(max-width:360px){
+ .pip-line button {padding-inline:4px}
+ .topbar .nav-harbor span {font-size:11px}
+}

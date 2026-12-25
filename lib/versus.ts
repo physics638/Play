@@ -28,7 +28,7 @@ export type VersusMove =
   | {kind:"link-prove"; turn:number; values:number[]}
   | {kind:"link-yield"; turn:number}
   | {kind:"link-accept"; turn:number};
-export type VersusRoom = Room & {versus?:VersusState; game?:string; solo?:boolean; wordHands?:number[][]};
+export type VersusRoom = Room & {versus?:VersusState; linkShape?:number; game?:string; solo?:boolean; wordHands?:number[][]};
 
 type Hint = {text:string; proximity:number};
 type GuessWave = {wave:number; answers:Record<string,string>};
@@ -116,8 +116,8 @@ export function nextVersus(room:VersusRoom, now:number) {
     room.until=now+45000;
   }else{
     const prior=room.versus?.game==="color-link"?room.versus.layoutIndex:undefined;
-    const layoutIndex=round===1||prior===undefined?randomIndex(linkLayoutCount):(prior+1)%linkLayoutCount;
-    room.versus={game:"color-link",stage:"place",actor:(round-1)%2,pairs:[],tokens:[],layoutIndex,winner:null,result:"",witness:[]};
+    const layoutIndex=round===1||prior===undefined?(room.linkShape??randomIndex(linkLayoutCount)):(prior+1)%linkLayoutCount;
+    room.versus={game:"color-link",stage:"place",actor:(room.initialLead+round-1)%2,pairs:[],tokens:[],layoutIndex,winner:null,result:"",witness:[]};
     room.until=now+90000;
   }
   room.phase="choose";

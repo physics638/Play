@@ -215,7 +215,8 @@ test("solo hidden word exposes one clue and advances on wrong guesses without an
 });
 
 test("color link opens with one piece, then two different colors and proves unmatched pieces on shaped boards",()=>{
-  const {room,host,guest}=startVersus("color-link");
+  const {room}=startVersus("color-link");
+  const host=room.seats[room.initialLead],guest=room.seats[1-room.initialLead];
   room.versus.layoutIndex=0;
   const initial=engine.tableView(room,host.id).versus;
   assert.equal(initial.layoutName,"십자");
@@ -238,9 +239,10 @@ test("color link opens with one piece, then two different colors and proves unma
   assert.throws(()=>engine.playTable(room,guest,{kind:"link-prove",turn:3,values:link.encodeLink(problem,[[36,37,38,39,40,41],[27,28,29,30,31,32]])},1400));
   engine.playTable(room,guest,{kind:"link-prove",turn:3,values:link.encodeLink(problem,[[36,37,38,39,40,41],[27,28,29,30,31,32],[45,46,47,48,49,50]])},1500);
   assert.equal(room.phase,"reveal");
-  assert.equal(room.seats[1].score,1);
+  assert.equal(guest.score,1);
   engine.readyTable(room,host.id,1600);engine.readyTable(room,guest.id,1600);
   const next=engine.tableView(room,guest.id).versus;
+  assert.equal(next.actor,guest.id);
   assert.equal(next.layoutName,"계단");
   assert.notDeepEqual(next.problem.blocked,initial.problem.blocked);
   assert.equal(next.required,1);
@@ -433,9 +435,9 @@ test("roulette catalog restricts new tables to four or six and settles when half
     assert.equal(get().tiles.length,size);
     assert.equal(get().hazards,size===4?1:2);
     assert.equal(get().cutoff,size/2);
-    for(let i=0;i<size/2;i++)room.special.credits[room.seats[i].id]=1;
+    for(let i=0;i<size/2;i++)room.special.credits[room.seats[(room.initialLead+i)%size].id]=1;
     for(let turn=0;turn<size/2;turn++){
-      assert.ok(engine.playTable(room,room.seats[turn],{kind:"signal",turn,action:"scan-public",node:size-1,other:0},1001+turn));
+      assert.ok(engine.playTable(room,room.seats[(room.initialLead+turn)%size],{kind:"signal",turn,action:"scan-public",node:size-1,other:0},1001+turn));
       assert.deepEqual(get().log.at(-1).readings.map(reading=>reading.node),[size-1,0]);
     }
     assert.equal(room.phase,"reveal");
@@ -713,4 +715,111 @@ test("card janggi also wins by moving the captain onto the opponent's starting s
   assert.equal(engine.tableView(room,guest.id).special.finishReason,"home");
   assert.equal(engine.tableView(room,guest.id).special.winner,host.id);
   assert.equal(room.phase,"finished");
+});
+
+function fullTable(game,size){
+  const host=rooms.newSeat("Player 1","key1");
+  const room={...rooms.makeRoom("TABLE2",size,host),game};
+  for(let i=2;i<=size;i++)rooms.addSeat(room,rooms.newSeat("Player "+i,"key"+i));
+  return room;
+}
+
+for(const game of catalog.GAME_IDS){
+  test(game+": every multiplayer size can finish, serialize and rematch",()=>{
+    for(const size of catalog.gameSizes(game)){
+      const room=fullTable(game,size);
+      engine.startTable(room,1000);
+      const firstMatch=room.matchId;
+      const lead=room.initialLead;
+      const priorities=room.seats.map(()=>0);
+      for(let n=0;n<400&&room.phase!=="finished";n++){
+        for(const seat of room.seats){
+          const view=JSON.parse(JSON.stringify(engine.tableView(room,seat.id)));
+          assert.equal(view.me.id,seat.id);
+          assert.ok(view.seats.every(s=>!("key" in s)&&!("hand" in s)));
+        }
+        assert.ok(room.until>0);
+        if(game==="heavy13"&&room.phase==="choose")priorities[room.first]++;
+        if(game==="equation-tower"&&room.phase==="choose"){
+          // A score race cannot finish by idling. Use a known valid proof on every turn.
+          const {problem,solution}=bundles.createBundle(4,true);
+          room.special.problem=problem;
+          const now=room.until-1000;
+          assert.ok(engine.playTable(room,room.seats[0],{kind:"tower-open",count:solution.length},now));
+          for(const seat of room.seats.slice(1))engine.playTable(room,seat,{kind:"tower-pass"},now+1);
+          assert.ok(engine.playTable(room,room.seats[0],{kind:"tower-proof",moves:solution,role:"caller"},now+2));
+        }else{
+          assert.ok(engine.tickTable(room,room.until),game+" "+size+" "+room.phase);
+        }
+      }
+      assert.equal(room.phase,"finished");
+      assert.ok(room.seats.every(s=>Number.isFinite(s.score)));
+      if(game==="heavy13")assert.ok(priorities.every(value=>value===2));
+      for(const seat of room.seats)engine.readyTable(room,seat.id,50000000);
+      assert.notEqual(room.matchId,firstMatch);
+      assert.equal(room.phase,"choose");
+      assert.ok(room.seats.every(s=>s.score===0));
+      if(["color-link","russian-roulette"].includes(game))assert.equal(room.initialLead,(lead+1)%size);
+    }
+  });
+}
+
+test("a missing setter cannot deny another player's equation round",()=>{
+  for(const size of [2,3,4,5,6]){
+    const room=fullTable("equation-traffic",size);
+    engine.startTable(room,1000);
+    const [host,missing]=room.seats;
+    for(const seat of room.seats.filter(s=>s!==missing))
+      engine.playTable(room,seat,{kind:"equation-set",values:signals.encodeEquation("5×8-13=27")},1001);
+    engine.tickTable(room,room.until);
+    const mine=engine.tableView(room,host.id).special;
+    assert.ok(mine.automatic&&mine.active);
+    assert.equal(mine.solution,null);
+    assert.equal(engine.tableView(room,missing.id).special.own,null);
+    assert.equal(engine.tableView(room,missing.id).special.active,false);
+    const values=room.special.answers[missing.id];
+    assert.ok(signals.validEquation({length:9},values));
+    assert.ok(engine.playTable(room,host,{kind:"equation-probe",values,attempt:1},room.until-1));
+    assert.equal(engine.tableView(room,host.id).special.me.points,6);
+  }
+});
+
+test("chosen Color Link layout starts the match and rotates on the next board",()=>{
+  for(let shape=0;shape<layouts.linkLayoutCount;shape++){
+    const room=fullTable("color-link",2);
+    room.linkShape=shape;
+    engine.startTable(room,1000);
+    assert.equal(room.versus.layoutIndex,shape);
+    engine.tickTable(room,room.until);
+    engine.tickTable(room,room.until);
+    assert.equal(room.versus.layoutIndex,(shape+1)%layouts.linkLayoutCount);
+  }
+});
+
+test("only the joint lowest bidders are eligible for the tower proof",()=>{
+  const room=fullTable("equation-tower",4);
+  engine.startTable(room,1000);
+  engine.playTable(room,room.seats[0],{kind:"tower-open",count:8},1001);
+  for(const [i,count] of [6,4,4].entries())
+    engine.playTable(room,room.seats[i+1],{kind:"tower-challenge",count},1002+i);
+  assert.ok([2,3].includes(room.special.solver));
+  assert.equal(room.special.limit,4);
+});
+
+test("flag candidates and the memory reel are delivered in separate phases",()=>{
+  const room=fullTable("world-flags",2);
+  engine.startTable(room,1000);
+  const view=()=>engine.tableView(room,room.host).puzzle.problem;
+  const end=flags.recallEnds(view());
+  assert.equal(view().sequence.length,10);
+  assert.equal(view().choices.length,0);
+  assert.equal(engine.tickTable(room,end-1),false);
+  assert.equal(engine.tickTable(room,end),true);
+  assert.equal(engine.tickTable(room,end+1),false);
+  assert.equal(view().sequence.length,0);
+  assert.equal(view().choices.length,30);
+  for(const seat of room.seats)engine.playTable(room,seat,{values:room.puzzle.solution,attempt:1},end+2);
+  assert.equal(room.phase,"reveal");
+  assert.equal(view().sequence.length,10);
+  assert.deepEqual(room.seats.map(s=>s.score),[3,3]);
 });

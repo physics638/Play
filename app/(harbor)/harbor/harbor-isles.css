@@ -266,3 +266,56 @@ dialog dt,dialog h3,.manual{color:#ffde7b}
  #atlas .sky .round{min-width:33px;min-height:33px}
  #atlas .sky .sky-tools{gap:4px}
 }
+
+/* Voyage controls: keep the map clear, and group all win conditions. */
+#atlas .intro-link,#atlas .week-open,#atlas .objective,#atlas .forecast,#atlas .lesson{
+ background:#022942ed;color:#f4fffe;border:1px solid #aceaff57;box-shadow:0 3px 10px #00233342;
+ font-weight:750;line-height:1.45;text-align:center;
+}
+#atlas .intro-link{color:#ffe27b;padding:9px 16px;border-radius:28px;text-decoration:none;white-space:nowrap}
+#atlas .intro-link:hover,#atlas .objective:hover,#atlas .week-open:hover{background:#084565;border-color:#ffdf79}
+#atlas .bar select{min-width:0;text-overflow:ellipsis}
+#atlas.solo .mission{padding:0;background:none;gap:10px;align-items:stretch;width:min(21vw,275px)}
+#atlas .objective{display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:20px;padding:15px 10px;cursor:pointer}
+#atlas .objective b{font-size:clamp(18px,1.75vw,26px);color:#ffdf71;gap:5px}
+#atlas .objective small{font-size:14px;color:#a3e8ed}
+#atlas .objective span{font-size:15px}
+#atlas .forecast{font-size:14px;border-radius:18px;padding:5px 12px;color:#b8ffeb}
+#atlas .forecast.blocked{color:#ffde98}
+#atlas .lesson{border-radius:16px;padding:12px;font-size:15px;color:#fff2b8;text-wrap:balance}
+#atlas .week-log{display:grid;gap:6px;padding:0}
+#atlas .week-log a{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #88dadd44;border-radius:12px;background:#042744;color:#fff;text-decoration:none;font-size:14px}
+#atlas .week-log time{font-variant-numeric:tabular-nums;color:#a6efe2}
+#atlas .week-log strong{margin-left:auto;color:#ffdc69;font-size:13px;white-space:nowrap}
+#atlas .week-log a:is(:hover,[aria-current]){border-color:#ffdc69;background:#0d4562}
+#atlas :is(a,select,button):focus-visible{outline:3px solid #fff192;outline-offset:3px}
+@media(max-width:940px),(max-aspect-ratio:6/5){
+ #atlas.solo .mission{width:min(100%,560px);gap:5px;margin-top:6px}
+ #atlas .objective{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:3px 10px;width:100%;padding:6px;border-radius:14px}
+ #atlas .objective b,#atlas .objective small,#atlas .objective span{font-size:13px;padding:0}
+ #atlas .lesson{font-size:14px;padding:7px 12px}
+ #atlas .forecast{font-size:13px;padding:4px 7px}
+ #atlas .bar{width:100%;gap:6px}
+ #atlas .intro-link{font-size:13px;padding:8px 11px}
+ #atlas .week-open {flex-shrink:0}
+ #atlas .week-log a{font-size:13px;padding:9px;gap:6px}
+}
+#atlas .stars{text-align:center;margin:0 0 16px}
+#atlas .stars strong{display:block;color:#ffda58;font-size:20px;letter-spacing:2px}
+#atlas .crew-goal{font-size:14px;text-wrap:balance;color:#cbf6f2;margin:8px auto 16px}
+@media(min-width:941px) and (min-aspect-ratio:6/5){
+ #atlas.solo.playing{--size:min(76svh,51vw,805px)}
+}
+@media(max-width:560px){
+ #atlas.solo.playing{--size:min(94vw,48svh)}
+ #atlas.solo:has(.lesson){--size:min(88vw,39svh)}
+ #atlas.solo .actions:has(.picker) .partner:has(button:only-child){display:none}
+ #atlas.solo .actions:has(.picker){gap:6px}
+}
+@media(max-width:560px) and (max-height:740px){
+ #atlas.solo.playing{--size:min(94vw,40svh)}
+ #atlas.solo:has(.lesson){--size:min(88vw,34svh)}
+ #atlas.solo .actions{gap:5px}
+ #atlas.solo .objective {gap:3px 6px}
+ #atlas.solo .objective :is(b,small,span) {font-size:12px}
+}
