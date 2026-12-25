@@ -3,9 +3,30 @@ import { Flag, Hammer, Move, Trophy } from "lucide-react";
 import { GAMES } from "@/lib/game-catalog";
 import type { WallGame } from "@/lib/wall-go";
 import { Dialog } from "./Lobby";
+import { gameCopy } from "@/lib/i18n";
+import { useLang } from "@/components/i18n/useLang";
 
 export function WallRules({game, close}: {game:WallGame; close:()=>void}) {
+  const [lang] = useLang();
   const sequel = game === "wall-go-2";
+  if (lang !== "ko") {
+    const gc = gameCopy(game, lang);
+    const title = lang === "en" ? `${gc.name} Rules` : lang === "ja" ? `${gc.name} ルール` : `${gc.name} 规则`;
+    return <Dialog title={title} close={close}><div className="rule-text">
+      <h3><Move/>{lang === "en" ? "Move & Build a Wall" : lang === "ja" ? "駒を動かし壁を置く" : "走子并砌墙"}</h3>
+      <p>{gc.guide}</p>
+      <h3><Flag/>{lang === "en" ? "Board Setup" : lang === "ja" ? "人数別配置" : "开局配置"}</h3>
+      <div className="table-scroll"><table><thead><tr><th>{lang === "en" ? "Players" : "人数"}</th><th>{lang === "en" ? "Board" : lang === "ja" ? "盤面" : "棋盘"}</th><th>{lang === "en" ? "Pieces" : lang === "ja" ? "駒" : "棋子"}</th><th>{lang === "en" ? "Break" : lang === "ja" ? "壁壊し" : "破墙"}</th></tr></thead><tbody>
+        <tr><th>2{lang === "en" ? "P" : "人"}</th><td>7×7</td><td>{sequel ? "2+2" : "4"}</td><td>0</td></tr>
+        <tr><th>3{lang === "en" ? "P" : "人"}</th><td>7×7</td><td>{sequel ? "1+1" : "2"}</td><td>1</td></tr>
+        <tr><th>4{lang === "en" ? "P" : "人"}</th><td>8×8</td><td>{sequel ? "1+1" : "2"}</td><td>1</td></tr>
+      </tbody></table></div>
+      <h3><Hammer/>{lang === "en" ? "Breaking Walls" : lang === "ja" ? "壁を壊す" : "破墙"}</h3>
+      <p>{lang === "en" ? "In 3–4P games, each player may break one wall along their move path once per match." : lang === "ja" ? "3〜4人戦では1人1回だけ移動経路上の壁を壊せます。" : "3~4人局中，每人每局可破坏一次移动路径上的一堵墙。"}</p>
+      <h3><Trophy/>{lang === "en" ? "Scoring" : lang === "ja" ? "得点" : "计分"}</h3>
+      <p>{lang === "en" ? "When all players are separated by walls, count cells inside regions containing only your pieces. Ties break by largest single region." : lang === "ja" ? "全員の駒が壁で分断されると終了。自分の駒だけがある区画のマス数を競います。" : "所有玩家被墙完全隔开后结束，统计仅包含己方棋子的区域格数。"}</p>
+    </div></Dialog>;
+  }
   return <Dialog title={GAMES[game].name+" 규칙서"} close={close}><div className="rule-text">
     <h3><Move/>말 하나, 벽 하나</h3>
     <p>{sequel

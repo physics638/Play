@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, CSSProperties } from "react";
-import { ArrowUpRight, BookOpen, Compass, Eye, LogIn, LogOut, Play, CircleDot, Gauge, Layers, LayoutGrid, Smartphone, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
+import { ArrowUpRight, BookOpen, Compass, Eye, Globe, LogIn, LogOut, Play, CircleDot, Gauge, Layers, LayoutGrid, Smartphone, SquareStack, Trophy, UsersRound, X, VolumeX, Volume2, FileText, Settings } from "lucide-react";
 import { profile, SIZES } from "@/lib/heavy13";
 import { ORIGINAL_GAMES } from "@/lib/original-catalog";
 import { googleLoginHref, logoutAuth, saveAuthNickname } from "@/lib/auth-client";
 import type { ClientAuthUser } from "@/lib/auth-client";
+import { LANG_META, LANGS, originalCopy, UI } from "@/lib/i18n";
+import { useLang } from "@/components/i18n/useLang";
 
 export function Brand() {
   return <span className="brand"><span className="brand-mark" aria-hidden="true"><Play size={15} fill="currentColor" strokeWidth={1.3}/></span><span>play</span></span>;
@@ -25,6 +27,8 @@ export function Header({
   onAuthUserChange?: (user: ClientAuthUser) => void;
   onLogout?: () => void;
 }) {
+  const [lang, setLang] = useLang();
+  const t = UI[lang];
   const [sound,toggle]=useState(false);
   const [haptic,setHaptic]=useState(false);
   const [highContrast,setHighContrast]=useState(false);
@@ -54,9 +58,9 @@ export function Header({
     try{
       const updated=await saveAuthNickname(nickInput);
       onAuthUserChange?.(updated);
-      setNickMsg("닉네임을 저장했어요.");
+      setNickMsg(t.nicknameSaved);
     }catch(err){
-      setNickErr(err instanceof Error?err.message:"닉네임을 저장하지 못했어요.");
+      setNickErr(err instanceof Error?err.message:t.nicknameSaveFail);
     }finally{setNickBusy(false);}
   }
   async function handleLogout(){
@@ -67,7 +71,7 @@ export function Header({
       setAccountOpen(false);
       onLogout?.();
     }catch(err){
-      setNickErr(err instanceof Error?err.message:"로그아웃하지 못했어요.");
+      setNickErr(err instanceof Error?err.message:t.logoutFail);
     }finally{setNickBusy(false);}
   }
   useEffect(()=>{
@@ -105,62 +109,71 @@ export function Header({
     }
     document.addEventListener("click",play,true);return()=>document.removeEventListener("click",play,true);
   },[sound]);
-  return <header className="topbar"><div className="wrap nav"><button type="button" className="brand-button" onClick={leave} aria-label="play 로비"><Brand/></button>
-    {inRoom&&<button className="nav-here" onClick={leave} aria-label="로비로 돌아가기"><LayoutGrid size={18}/></button>}
+  return <header className="topbar"><div className="wrap nav"><button type="button" className="brand-button" onClick={leave} aria-label="play lobby"><Brand/></button>
+    {inRoom&&<button className="nav-here" onClick={leave} aria-label={t.backToLobby}><LayoutGrid size={18}/></button>}
     <span style={{flex:1}}/>
     <button type="button" className="nav-guide nav-pill nav-harbor" aria-haspopup="dialog" onClick={()=>setOriginalsOpen(true)}><Compass size={17}/><span>PLAY original</span></button>
-    <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><FileText size={17}/><span>PDF</span></a>
-    {authUser?<button type="button" className="nav-guide nav-pill nav-account" aria-haspopup="dialog" aria-label={`내 계정 (${authUser.nickname})`} onClick={()=>{setNickInput(authUser.nickname);setNickErr("");setNickMsg("");setAccountOpen(true);}}>
+    <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer" className="nav-guide nav-pill"><FileText size={17}/><span>{t.pdf}</span></a>
+    {authUser?<button type="button" className="nav-guide nav-pill nav-account" aria-haspopup="dialog" aria-label={`${t.myAccount} (${authUser.nickname})`} onClick={()=>{setNickInput(authUser.nickname);setNickErr("");setNickMsg("");setAccountOpen(true);}}>
       {authUser.avatarUrl?<img className="nav-avatar" src={authUser.avatarUrl} alt="" referrerPolicy="no-referrer"/>:<span className="nav-avatar nav-avatar-fallback" aria-hidden="true">{authUser.nickname.slice(0,1)}</span>}
       <span>{authUser.nickname}</span>
-    </button>:<a href={googleLoginHref()} className="nav-guide nav-pill nav-auth" aria-label="Google 로그인"><LogIn size={16}/><span>로그인</span></a>}
-    {inRoom&&guide&&<button type="button" className="nav-guide" aria-label="게임 방법" title="게임 방법" onClick={guide}><BookOpen size={20}/></button>}
-    <button type="button" aria-label="설정" aria-haspopup="dialog" className="nav-guide gear" onClick={()=>setSettings(true)}><Settings size={21}/></button>
-    {accountOpen&&authUser&&<Dialog title={authUser.nicknameSet?"내 계정":"닉네임 설정"} close={()=>setAccountOpen(false)}>
+    </button>:<a href={googleLoginHref()} className="nav-guide nav-pill nav-auth" aria-label={t.login}><LogIn size={16}/><span>{t.login}</span></a>}
+    {inRoom&&guide&&<button type="button" className="nav-guide" aria-label={t.openRules} title={t.openRules} onClick={guide}><BookOpen size={20}/></button>}
+    <button type="button" aria-label={t.settings} aria-haspopup="dialog" className="nav-guide gear" onClick={()=>setSettings(true)}><Settings size={21}/></button>
+    {accountOpen&&authUser&&<Dialog title={authUser.nicknameSet?t.myAccount:t.setNickname} close={()=>setAccountOpen(false)}>
       <div className="account-panel">
         <div className="account-head">
           {authUser.avatarUrl?<img className="account-avatar" src={authUser.avatarUrl} alt="" referrerPolicy="no-referrer"/>:<span className="account-avatar nav-avatar-fallback" aria-hidden="true">{authUser.nickname.slice(0,1)}</span>}
           <div><strong>{authUser.nickname}</strong><small>{authUser.email}</small></div>
         </div>
-        {!authUser.nicknameSet&&<p className="confirm-text">PLAY와 항로에서 함께 사용할 닉네임을 설정해 주세요.</p>}
+        {!authUser.nicknameSet&&<p className="confirm-text">{t.nicknameFirstHint}</p>}
         <form className="account-form" onSubmit={handleSaveNick}>
-          <label className="field" htmlFor="account-nick">닉네임 (1~12자)</label>
+          <label className="field" htmlFor="account-nick">{t.nicknameLimit}</label>
           <div className="input-wrap"><input id="account-nick" value={nickInput} maxLength={12} required autoComplete="nickname" onChange={e=>{setNickInput(e.target.value);if(nickErr)setNickErr("");if(nickMsg)setNickMsg("");}}/></div>
           <Alert>{nickErr}</Alert>
           {nickMsg&&<p className="account-ok" role="status">{nickMsg}</p>}
-          <button type="submit" className="primary full" disabled={nickBusy}>{nickBusy?"저장 중…":"닉네임 저장"}</button>
+          <button type="submit" className="primary full" disabled={nickBusy}>{nickBusy?t.saving:t.nicknameSave}</button>
         </form>
-        <button type="button" className="secondary full account-logout" disabled={nickBusy} onClick={handleLogout}><LogOut size={16}/>로그아웃</button>
+        <button type="button" className="secondary full account-logout" disabled={nickBusy} onClick={handleLogout}><LogOut size={16}/>{t.logout}</button>
       </div>
     </Dialog>}
     {originalsOpen&&<Dialog title="PLAY original" close={()=>setOriginalsOpen(false)}>
       <div className="originals-modal">
         <div className="originals-list">
-          {ORIGINAL_GAMES.map(item=><a key={item.id} className="original-card" href={item.href}>
-            <div className="original-art"><img src={item.image} alt=""/></div>
-            <div className="original-copy">
-              <strong>{item.name}</strong>
-              <p>{item.summary}</p>
-              <div className="original-modes">{item.modes.map(mode=><span key={mode}>{mode}</span>)}</div>
-              <span className="original-cta">플레이하기<ArrowUpRight size={15}/></span>
-            </div>
-          </a>)}
+          {ORIGINAL_GAMES.map(item=>{
+            const oc=originalCopy(item.id,lang);
+            return <a key={item.id} className="original-card" href={item.href}>
+              <div className="original-art"><img src={item.image} alt=""/></div>
+              <div className="original-copy">
+                <strong>{oc.name}</strong>
+                <p>{oc.summary}</p>
+                <div className="original-modes">{oc.modes.map(mode=><span key={mode}>{mode}</span>)}</div>
+                <span className="original-cta">{t.playNow}<ArrowUpRight size={15}/></span>
+              </div>
+            </a>;
+          })}
         </div>
       </div>
     </Dialog>}
-    {settings&&<Dialog title="설정" close={()=>setSettings(false)}>
+    {settings&&<Dialog title={t.settings} close={()=>setSettings(false)}>
       <div className="preferences">
-        <button type="button" aria-label="소리" aria-pressed={sound} onClick={()=>{toggle(!sound);try{localStorage.setItem("play-audio",sound?"0":"1")}catch{}}}>
-          {sound?<Volume2 size={20}/>:<VolumeX size={20}/>}<span>소리</span><span className="switch-state">{sound?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>
+        <div className="pref-lang" role="group" aria-label={t.language}>
+          <div className="pref-lang-head"><Globe size={18}/><span>{t.language}</span></div>
+          <div className="pref-lang-grid">
+            {LANGS.map(code=><button key={code} type="button" aria-pressed={lang===code} onClick={()=>setLang(code)}>{LANG_META[code].native}</button>)}
+          </div>
+        </div>
+        <button type="button" aria-label={t.sound} aria-pressed={sound} onClick={()=>{toggle(!sound);try{localStorage.setItem("play-audio",sound?"0":"1")}catch{}}}>
+          {sound?<Volume2 size={20}/>:<VolumeX size={20}/>}<span>{t.sound}</span><span className="switch-state">{sound?t.on:t.off}</span><span className="sound-switch" aria-hidden="true"/>
         </button>
-        <button type="button" aria-label="진동 피드백" aria-pressed={haptic} onClick={()=>{const next=!haptic;setHaptic(next);try{localStorage.setItem("play-haptic",next?"1":"0")}catch{}}}>
-          <Smartphone size={20}/><span>진동 피드백</span><span className="switch-state">{haptic?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>
+        <button type="button" aria-label={t.haptic} aria-pressed={haptic} onClick={()=>{const next=!haptic;setHaptic(next);try{localStorage.setItem("play-haptic",next?"1":"0")}catch{}}}>
+          <Smartphone size={20}/><span>{t.haptic}</span><span className="switch-state">{haptic?t.on:t.off}</span><span className="sound-switch" aria-hidden="true"/>
         </button>
-        <button type="button" aria-label="고대비 화면" aria-pressed={highContrast} onClick={()=>{const next=!highContrast;setHighContrast(next);try{localStorage.setItem("play-contrast",next?"1":"0")}catch{}}}>
-          <Eye size={20}/><span>고대비 화면</span><span className="switch-state">{highContrast?"켜짐":"꺼짐"}</span><span className="sound-switch" aria-hidden="true"/>
+        <button type="button" aria-label={t.contrast} aria-pressed={highContrast} onClick={()=>{const next=!highContrast;setHighContrast(next);try{localStorage.setItem("play-contrast",next?"1":"0")}catch{}}}>
+          <Eye size={20}/><span>{t.contrast}</span><span className="switch-state">{highContrast?t.on:t.off}</span><span className="sound-switch" aria-hidden="true"/>
         </button>
-        <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer"><FileText size={20}/>PDF 규칙서</a>
-        <a href={ORIGINAL_GAMES[0].href}><Compass size={20}/><span>항로</span></a>
+        <a href="/PLAY-Rulebook.pdf" target="_blank" rel="noreferrer"><FileText size={20}/>{t.pdfRulebook}</a>
+        <a href={ORIGINAL_GAMES[0].href}><Compass size={20}/><span>{t.harbor}</span></a>
       </div>
     </Dialog>}
     </div></header>;
@@ -173,6 +186,7 @@ export function Alert({ children }: { children: ReactNode }) {
 }
 export type GameCover={image:string;origin?:DOMRect};
 export function Dialog({ title, close, children, cover, aside }: { cover?:GameCover; aside?:ReactNode; title: string; close: () => void; children: ReactNode }) {
+  const [lang] = useLang();
   const ref = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -209,11 +223,33 @@ export function Dialog({ title, close, children, cover, aside }: { cover?:GameCo
   const classes = [cover ? "dialog game-cover" : "dialog", closing ? "closing" : ""].filter(Boolean).join(" ");
   return <dialog ref={ref} style={entry} className={classes} aria-label={title} onCancel={event => { event.preventDefault(); requestClose(); }} onClick={e => { if (e.target === e.currentTarget) requestClose(); }}>
     {cover&&<div className="card-world" aria-hidden="true"><img alt="" draggable={false} src={cover.image}/></div>}
-    <div className="dialog-inner"><header><h2>{title}</h2>{aside}<button className="icon-btn" aria-label="닫기" onClick={requestClose}><X size={20}/></button></header>{children}</div>
+    <div className="dialog-inner"><header><h2>{title}</h2>{aside}<button className="icon-btn" aria-label={UI[lang].close} onClick={requestClose}><X size={20}/></button></header>{children}</div>
   </dialog>;
 }
 export function HeavyRulebook({ close,classic=false }: { close: () => void; classic?:boolean }) {
+  const [lang] = useLang();
   const [tab, setTab] = useState<"rules" | "modes">("rules");
+  if (lang !== "ko") {
+    const title = lang === "en" ? "Heavy 13 Rules" : lang === "ja" ? "重い13 ルール" : "沉重13 规则";
+    const tabR = lang === "en" ? "How to Play" : lang === "ja" ? "遊び方" : "玩法";
+    const tabM = lang === "en" ? "Player Counts" : lang === "ja" ? "人数別構成" : "人数配置";
+    return <Dialog title={title} close={close}><div className="duo-tabs rule-tabs"><button className={tab === "rules" ? "selected" : ""} onClick={()=>setTab("rules")}>{tabR}</button><button className={tab === "modes" ? "selected" : ""} onClick={()=>setTab("modes")}>{tabM}</button></div>
+      {tab === "rules" ? <div className="rule-text">
+        <h3><SquareStack/>{lang === "en" ? "Simultaneous Secret Play" : lang === "ja" ? "非公開の同時選択" : "暗选同时亮牌"}</h3>
+        <p>{lang === "en" ? "Place one stone from your hand onto a pedestal within 60 seconds. All choices reveal together; used stones are discarded." : lang === "ja" ? "60秒以内に手持ちの石を台座へ置きます。全員同時に公開され、使った石は消費されます。" : "在60秒内将手牌石块放到一座底座上。所有人同时亮出，用过的石块不再收回。"}</p>
+        {!classic && <><h3><Gauge/>{lang === "en" ? "Hazard Pedestal" : lang === "ja" ? "危険台座" : "危险底座"}</h3><p>{lang === "en" ? "One pedestal is marked as hazard each round, rotating A → B → C. Triggering 13+ on it adds +1 penalty point." : lang === "ja" ? "毎ラウンド1つの台座が危険台座となり A→B→C と移動します。13以上になると罰点+1点です。" : "每回合一个底座标记为危险（A→B→C轮转）。在此触发≥13时额外+1扣分。"}</p></>}
+        <h3><Layers/>{lang === "en" ? "Resolution Order" : lang === "ja" ? "配置順序" : "结算顺序"}</h3>
+        <p>{lang === "en" ? "Rainbow chips resolve first, then Normal, then Pass. Highest card goes first for Rainbow/Normal; lowest goes first for Pass." : lang === "ja" ? "レインボー → 通常 → パスの順で処理します。レインボー/通常は大きい数字から、パスは小さい数字からです。" : "彩虹筹码优先，其次普通，最后跳过。彩虹/普通大数先放，跳过小数先放。"}</p>
+        <h3><Gauge/>{lang === "en" ? "Hitting 13 or More" : lang === "ja" ? "13以上になったら" : "达到13及以上"}</h3>
+        <p>{lang === "en" ? "You take penalty points equal to the stones already on the pedestal, clear them, and leave only your stone." : lang === "ja" ? "すでに置かれていた石の数が罰点になり、それらを片付けて自分の石だけ残します。" : "扣分等于底座已有石块数，清空后仅保留你放下的石块。"}</p>
+        <div className="rule-example"><span className="example-pile">2</span><span className="example-pile">4</span><span className="example-pile">3</span><span>+</span><span className="example-pile picked">4</span><strong>= 13</strong></div>
+        <h3><Trophy/>{lang === "en" ? "Winning" : lang === "ja" ? "勝敗" : "胜负"}</h3>
+        <p>{lang === "en" ? "After all cards are played, the lowest total penalty wins. Ties share victory." : lang === "ja" ? "全カードを使い切った後、最も罰点が少ない人の勝ちです。同点は共同優勝です。" : "所有牌出完后，累计扣分最少者获胜，同分并列。"}</p>
+      </div> : <div className="rule-text">
+        <div className="table-scroll"><table><thead><tr><th>{UI[lang].players}</th><th>{lang === "en" ? "Pedestals" : lang === "ja" ? "台座" : "底座"}</th><th>{lang === "en" ? "Cards / R" : lang === "ja" ? "カード / R" : "手牌 / 回合"}</th><th>{lang === "en" ? "Chips" : lang === "ja" ? "特殊チップ" : "筹码"}</th></tr></thead><tbody>{SIZES.map(n=><tr key={n}><th>{n}{lang === "en" ? "P" : "人"}</th><td>{profile(n).lanes}</td><td>{n*2} / {n*2}R</td><td>{profile(n).chips}</td></tr>)}</tbody></table></div>
+        <details open><summary>{lang === "en" ? "Card Set" : lang === "ja" ? "数字カード構成" : "数字牌配置"}</summary><div className="hands-guide">{SIZES.map(n=><div key={n}><b>{n}{lang === "en" ? "P" : "人"}</b><span>{profile(n).hand.join(" · ")}</span></div>)}</div></details>
+      </div>}</Dialog>;
+  }
   return <Dialog title="무거운 13 규칙서" close={close}><div className="duo-tabs rule-tabs"><button className={tab === "rules" ? "selected" : ""} onClick={()=>setTab("rules")}>게임 방법</button><button className={tab === "modes" ? "selected" : ""} onClick={()=>setTab("modes")}>인원별 구성</button></div>
   {tab === "rules" ? <div className="rule-text">
     <h3><SquareStack/>비공개로 한 수씩</h3><p>매 라운드 60초 안에 손에 남은 바위를 받침대에 끌어 놓고 배치를 확정하세요. 바위를 누른 뒤 받침대를 눌러도 됩니다. 모두 제출하면 선택을 함께 공개합니다. 쓴 카드는 이번 게임에서 사라집니다.</p>

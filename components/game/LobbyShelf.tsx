@@ -7,6 +7,8 @@ import { LOBBY_GAME_IDS, lobbyCard } from '@/lib/lobby-catalog';
 import type { LobbyGameId } from '@/lib/lobby-catalog';
 import { ORIGINAL_GAMES } from '@/lib/original-catalog';
 import type { OriginalGame } from '@/lib/original-catalog';
+import { formatPlayers, gameCopy, originalCopy, UI } from '@/lib/i18n';
+import { useLang } from '@/components/i18n/useLang';
 
 export type ShelfGroup = "play" | "original";
 export const palettes=["#ec7746","#8478e7","#159e84","#448397","#83529d","#e8906e","#d34a72","#786cc3","#41a772"];
@@ -33,6 +35,8 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
   activateOriginal:(game:OriginalGame,origin:DOMRect)=>void;
   browse:()=>void;
 }){
+ const [lang]=useLang();
+ const t=UI[lang];
  const isOriginal=group==="original";
  const ids:readonly LobbyGameId[]=LOBBY_GAME_IDS;
  const index=isOriginal?0:Math.max(0,ids.indexOf(selected));
@@ -54,7 +58,7 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
    document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key);
  });
  return <div className="carousel">
-   <div className="fan" aria-label="게임 선택" onTouchStart={e=>{swipe.current=e.touches[0].clientX;cancel.current=false}} onTouchEnd={e=>{
+   <div className="fan" aria-label={t.selectGame} onTouchStart={e=>{swipe.current=e.touches[0].clientX;cancel.current=false}} onTouchEnd={e=>{
     if(swipe.current===null)return;
     const dx=e.changedTouches[0].clientX-swipe.current;
     if(total>1&&Math.abs(dx)>38){cancel.current=true;turn(dx>0?-1:1);setTimeout(()=>cancel.current=false,250)}
@@ -62,35 +66,36 @@ export function LobbyShelf({selected,select,group,changeGroup,activate,activateO
    }}>
    {isOriginal?ORIGINAL_GAMES.map((orig,i)=>{
      const d=i-index;
-     return <button type="button" key={"orig-"+orig.id} className="deck-card original-deck-card" aria-label={orig.name+" · PLAY original"} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
+     const oc=originalCopy(orig.id,lang);
+     return <button type="button" key={"orig-"+orig.id} className="deck-card original-deck-card" aria-label={oc.name+" · PLAY original"} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
       style={{"--offset":d,"--lift":Math.abs(d),"--tone":orig.tone,zIndex:9-Math.abs(d)} as CSSProperties}
       aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;activateOriginal(orig,event.currentTarget.getBoundingClientRect())}}>
        <span className="suit"><Compass size={16}/> PLAY original</span>
        <img src={orig.image} draggable="false" alt="" loading="eager" decoding="async" />
-       <strong>{orig.name}</strong><span className="stats"><Users size={15}/> {orig.players}</span><i/>
+       <strong>{oc.name}</strong><span className="stats"><Users size={15}/> {oc.players}</span><i/>
      </button>;
    }):ids.map((id,i)=>{
      let d=(i-index+total)%total;if(d>total/2)d-=total;
-     const info=lobbyCard(id), soon=!isGame(id);
-     return <button type="button" key={id} className={"deck-card"+(soon?" upcoming":"")} aria-label={info.name+(soon?" · 준비 중":"")} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
+     const info=lobbyCard(id), soon=!isGame(id), copy=gameCopy(id,lang);
+     return <button type="button" key={id} className={"deck-card"+(soon?" upcoming":"")} aria-label={copy.name+(soon?" · "+t.comingSoon:"")} aria-pressed={d===0} aria-hidden={Math.abs(d)>2} tabIndex={Math.abs(d)>2?-1:0}
       style={{"--offset":d,"--lift":Math.abs(d),"--tone":palettes[i%palettes.length],zIndex:9-Math.abs(d)} as CSSProperties}
       aria-haspopup={d===0?"dialog":undefined} onClick={event=>{if(cancel.current)return;if(d!==0){select(id);return;}activate(id,event.currentTarget.getBoundingClientRect())}}>
-       <span className="suit"><Sparkle size={16} fill="currentColor"/> {info.genre}</span>
+       <span className="suit"><Sparkle size={16} fill="currentColor"/> {copy.genre||info.genre}</span>
        <img src={info.image} draggable="false" alt="" loading="eager" decoding="async" />
-       {soon&&<span className="soon-badge"><Clock3 size={13}/>COMING SOON</span>}
-       <strong>{info.name}</strong><span className="stats">{soon?<Clock3 size={15}/>:<Users size={15}/>} {countLabel(id)}</span><i/>
+       {soon&&<span className="soon-badge"><Clock3 size={13}/>{t.comingSoon}</span>}
+       <strong>{copy.name}</strong><span className="stats">{soon?<Clock3 size={15}/>:<Users size={15}/>} {soon?t.comingSoon:formatPlayers(countLabel(id),lang)}</span><i/>
      </button>
    })}
    </div>
    <div className={"pip-nav"+(total<=1?" single":"")} aria-hidden={total<=1}>
-     {total>1&&<button type="button" className="step-back" onClick={()=>turn(-1)} aria-label="이전 게임"><ChevronLeft/></button>}
-     <div className="pip-line" aria-label="게임 바로 선택">{!isOriginal&&ids.map((id,i)=><button type="button" aria-label={lobbyCard(id).name+" 선택"} data-name={lobbyCard(id).name} aria-current={i===index} key={id} onClick={()=>select(id)}><i/></button>)}</div>
-     {total>1&&<button type="button" className="step-forward" onClick={()=>turn(1)} aria-label="다음 게임"><ChevronRight/></button>}
+     {total>1&&<button type="button" className="step-back" onClick={()=>turn(-1)} aria-label={t.prevGame}><ChevronLeft/></button>}
+     <div className="pip-line" aria-label={t.selectGame}>{!isOriginal&&ids.map((id,i)=><button type="button" aria-label={gameCopy(id,lang).name} data-name={gameCopy(id,lang).name} aria-current={i===index} key={id} onClick={()=>select(id)}><i/></button>)}</div>
+     {total>1&&<button type="button" className="step-forward" onClick={()=>turn(1)} aria-label={t.nextGame}><ChevronRight/></button>}
    </div>
    <div className="deck-filter">
      <button type="button" onClick={()=>changeGroup("play")} aria-pressed={group==="play"}>PLAY</button>
      <button type="button" onClick={()=>changeGroup("original")} aria-pressed={group==="original"}>PLAY original</button>
-     <button type="button" className="browse-all" onClick={browse} aria-haspopup="dialog" title="모든 게임을 한눈에 보고 검색하기"><LayoutGrid size={15}/>모아보기</button>
+     <button type="button" className="browse-all" onClick={browse} aria-haspopup="dialog" title={t.browseAllTitle}><LayoutGrid size={15}/>{t.browseAll}</button>
    </div>
  </div>;
 }

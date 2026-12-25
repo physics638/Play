@@ -8,12 +8,16 @@ import type { GameView } from "@/lib/puzzles/model";
 import { GAMES } from "@/lib/game-catalog";
 import { LinkBoard } from "./LinkBoard";
 import { Alert, PanelTitle } from "./Lobby";
+import { gameCopy, UI } from "@/lib/i18n";
+import { useLang } from "@/components/i18n/useLang";
 
 type Props={
   view:GameView; busy:boolean; error:string; seconds:number; exit:()=>void; guide:()=>void;
   run:(op:"play"|"ready",move?:VersusMove)=>void;
 };
 export function VersusTable({view,busy,error,seconds,exit,guide,run}:Props){
+  const [lang]=useLang();
+  const t=UI[lang];
   const state=view.versus!,me=view.me.id,finished=view.phase==="finished";
   const [picked,setPicked]=useState<number[]>([]);
   const [guess,setGuess]=useState("");
@@ -32,16 +36,16 @@ export function VersusTable({view,busy,error,seconds,exit,guide,run}:Props){
   const activeWord=state.game==="hidden-word"&&state.setter===me;
   const activeLink=state.game==="color-link"&&state.actor===me;
   return <main className={"wrap game-main theme-"+view.game}>
-    <div className="room-line"><span><i className="tiny-dot"/>{view.solo?"혼자 연습":view.code}</span><button type="button" className="text-btn" onClick={exit}><DoorOpen size={15}/>로비로</button></div>
-    <div className="game-heading"><div><p className="eyeline">{state.game==="hidden-word"?(view.solo?"문제 ":"출제 순환 ")+state.rotation+" / "+state.totalRotations:"기본 모드"}</p><h1>{GAMES[view.game].name}</h1></div>
+    <div className="room-line"><span><i className="tiny-dot"/>{view.solo?t.practice:view.code}</span><button type="button" className="text-btn" onClick={exit}><DoorOpen size={15}/>{t.lobbyBtn}</button></div>
+    <div className="game-heading"><div><p className="eyeline">{state.game==="hidden-word"?state.rotation+" / "+state.totalRotations:t.soloMode}</p><h1>{gameCopy(view.game,lang).name}</h1></div>
       <div className="round-wrap"><span>ROUND</span><b>{view.round}</b></div></div>
     <div className="match-grid versus-grid">
       <section className="panel">
         <PanelTitle icon={state.game==="hidden-word"?<BookOpen/>:<Trophy/>}
           end={seconds>0?<span className="time-tag">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</span>:null}>
-          {finished?"최종 결과":state.game==="hidden-word"?"출제자 · "+(view.solo?"play":name(state.setter)):state.stage==="result"?"라운드 결과":state.stage==="prove"?"연결 증명 · "+name(state.actor):"배치 차례 · "+name(state.actor)}
+          {finished?t.finalResult:state.game==="hidden-word"?(view.solo?"play":name(state.setter)):name(state.actor)}
         </PanelTitle>
-        {finished&&<p className="versus-winner"><strong>{leaders.join(" · ")}</strong> {leaders.length>1?"공동 우승":"승리"}</p>}
+        {finished&&<p className="versus-winner"><strong>{leaders.join(" · ")}</strong> {leaders.length>1?t.coWinner:t.victory}</p>}
         {state.game==="hidden-word"? <>
           {state.setterEarned>0&&<p role="status" className="puzzle-help">출제자 획득 점수 · +{state.setterEarned}점</p>}
           {state.stage==="pick"&&(activeWord?<div className="extra-board"><p>숨길 명사를 하나 고르세요.</p>
@@ -77,8 +81,8 @@ export function VersusTable({view,busy,error,seconds,exit,guide,run}:Props){
         </>: <>
           {state.stage==="prove"&&activeLink?<><LinkBoard key={state.turn} values={paths} problem={state.problem} change={setPaths} disabled={busy}/>
             <div className="versus-buttons"><button type="button" className="primary" disabled={busy||!paths.length}
-              onClick={()=>play({kind:"link-prove",turn:state.turn,values:paths})}>연결 증명 제출</button>
-              <button type="button" className="secondary" disabled={busy} onClick={()=>play({kind:"link-yield",turn:state.turn})}>증명 포기</button></div></>
+              onClick={()=>play({kind:"link-prove",turn:state.turn,values:paths})}>{t.submitProof}</button>
+              <button type="button" className="secondary" disabled={busy} onClick={()=>play({kind:"link-yield",turn:state.turn})}>{t.yieldProof}</button></div></>
             :state.stage==="result"&&state.witness.length?<LinkBoard values={state.witness} problem={state.problem}/>
               :<div className="versus-placement">
                 <p className="shape-label">{state.layoutName}</p>
@@ -120,20 +124,20 @@ export function VersusTable({view,busy,error,seconds,exit,guide,run}:Props){
                       play({kind:"link-place",turn:state.turn,...(state.layoutName==="기본 판"?{cells:picked}:{tokens:placing})});
                       setPicked([]);setPlacing([]);setPaint(null);
                     }}>말 {state.required===1?"한 개":"두 개"} 놓기</button>
-                  :<button type="button" className="primary" disabled={busy} onClick={()=>play({kind:"link-accept",turn:state.turn})}>최종 배치 인정</button>}
+                  :<button type="button" className="primary" disabled={busy} onClick={()=>play({kind:"link-accept",turn:state.turn})}>{t.acceptFinal}</button>}
                   <button type="button" className="secondary" disabled={busy||state.turn===0}
-                    onClick={()=>{setPicked([]);setPlacing([]);setPaint(null);play({kind:"link-challenge",turn:state.turn});}}>연결 불가능 선언</button></div>}
+                    onClick={()=>{setPicked([]);setPlacing([]);setPaint(null);play({kind:"link-challenge",turn:state.turn});}}>{t.callImpossible}</button></div>}
               </div>}
-          {state.stage==="result"&&<p className="versus-round-result">{name(state.winner??"")} +1점 · {state.result}</p>}
+          {state.stage==="result"&&<p className="versus-round-result">{name(state.winner??"")} +1{t.pointsUnit} · {state.result}</p>}
         </>}
         {state.stage==="result"&&<button type="button" className="primary versus-next" disabled={busy||own?.ready} onClick={()=>{setPicked([]);setGuess("");setPaths([]);setPlacing([]);setPaint(null);run("ready");}}>
-          {own?.ready?"다른 참가자 대기 중":finished?"같은 멤버로 재대결":"다음 라운드"}</button>}
+          {own?.ready?t.waitingPlayers:finished?t.rematch:t.nextRound}</button>}
         <Alert>{error}</Alert>
       </section>
-      <aside className="panel"><PanelTitle icon={<Trophy/>}>점수판</PanelTitle>
-        {scores.map(seat=><div className="score-row" key={seat.id}><b>{seat.name}</b><strong>{seat.score}<span>점</span></strong></div>)}
-        <button className="secondary full versus-next" type="button" onClick={guide}><BookOpen size={14}/>규칙서</button>
-        {state.game==="hidden-word"&&<a href="/similarity" className="similarity-link" target="_blank" rel="noreferrer">단어 유사도 측정기 열기 ↗</a>}
+      <aside className="panel"><PanelTitle icon={<Trophy/>}>{t.scoreboard}</PanelTitle>
+        {scores.map(seat=><div className="score-row" key={seat.id}><b>{seat.name}</b><strong>{seat.score}<span>{t.pointsUnit}</span></strong></div>)}
+        <button className="secondary full versus-next" type="button" onClick={guide}><BookOpen size={14}/>{t.rulebook}</button>
+        {state.game==="hidden-word"&&<a href="/similarity" className="similarity-link" target="_blank" rel="noreferrer">{t.simOpenLink}</a>}
       </aside>
     </div>
   </main>;

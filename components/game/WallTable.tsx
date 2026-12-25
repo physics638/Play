@@ -7,6 +7,8 @@ import { buildEdges, cellName, edgeCells, openingShapes, rankedOwners, routesFor
 import type { Shape, WallAction, WallBoard } from "@/lib/wall-go";
 import type { GameView } from "@/lib/puzzles/model";
 import { Alert, PanelTitle } from "./Lobby";
+import { formatPlayers, formatRank, gameCopy, UI } from "@/lib/i18n";
+import { useLang } from "@/components/i18n/useLang";
 
 type Props = {
   view: GameView; practice: boolean; busy: boolean; error: string; seconds: number;
@@ -41,6 +43,8 @@ function WallEdge({side, edge, state, label, click}: {
     : <i className={className} style={style} aria-hidden="true"><span/></i>;
 }
 export function WallTable({view, practice, busy, error, seconds, run, exit, guide}: Props) {
+  const [lang] = useLang();
+  const t = UI[lang];
   const board = view.wall!, side = board.side, opening = board.phase === "opening", finished = board.phase === "finished";
   const active = view.seats[board.actor], myTurn = !finished && active.id === view.me.id && !busy;
   const shapes = openingShapes(board);
@@ -84,13 +88,13 @@ export function WallTable({view, practice, busy, error, seconds, run, exit, guid
   const firstMove = 2 * board.size;
   const last = lastTurn(board, view.seats.map(s => s.name));
   return <main className={"wrap game-main wg-main theme-"+board.game}>
-    <div className="room-line"><span><i className="tiny-dot"/>{practice ? "한 기기 대국" : "온라인 테이블"}<span className="room-divider">/</span><b>{practice ? board.size+"인" : view.code}</b></span><button className="text-btn" onClick={exit}><DoorOpen size={15}/>로비로</button></div>
-    <div className="game-heading wg-heading"><div><div className="eyeline"><i className="tiny-dot"/>{side}×{side} · {board.size}인 개인전</div><h1>{GAMES[board.game].name}</h1></div>
-      <span className="wg-turn-number">{opening ? "말 배치 "+(board.placed+1)+" / "+firstMove : finished ? "대국 종료" : "제"+(board.turn-firstMove)+"수"}</span></div>
-    {finished && <section className="winner-panel"><div className="winner-medal"><Trophy size={30}/></div><div><div className="eyeline">{winners.length > 1 ? "공동 우승" : "우승"}</div><h2>{winners.map(r=>view.seats[r.owner].name).join(" · ")}</h2><p>확보한 영역 {winners[0].score}칸 · 가장 큰 영역 {winners[0].largest}칸</p></div></section>}
+    <div className="room-line"><span><i className="tiny-dot"/>{practice ? t.sharedTable : t.onlineTable}<span className="room-divider">/</span><b>{practice ? formatPlayers(board.size+"인",lang) : view.code}</b></span><button className="text-btn" onClick={exit}><DoorOpen size={15}/>{t.lobbyBtn}</button></div>
+    <div className="game-heading wg-heading"><div><div className="eyeline"><i className="tiny-dot"/>{side}×{side} · {formatPlayers(board.size+"인",lang)}</div><h1>{gameCopy(board.game,lang).name}</h1></div>
+      <span className="wg-turn-number">{opening ? `${board.placed+1} / ${firstMove}` : finished ? t.gameOver : `#${board.turn-firstMove}`}</span></div>
+    {finished && <section className="winner-panel"><div className="winner-medal"><Trophy size={30}/></div><div><div className="eyeline">{winners.length > 1 ? t.coWinner : t.winner}</div><h2>{winners.map(r=>view.seats[r.owner].name).join(" · ")}</h2><p>{winners[0].score}{t.cellsUnit}</p></div></section>}
     <div className="wg-layout"><section className="panel wg-board-panel">
-      <div className="wg-board-heading"><div>{!finished && <span className={"wg-turn-dot wg-seat-"+board.actor}/>}<strong>{finished ? "최종 게임판" : active.name+" 차례"}</strong></div>
-        {!practice && !finished && <span className={"time-tag"+(seconds<=15?" urgent":"")}><Clock3 size={14}/>{seconds}초</span>}</div>
+      <div className="wg-board-heading"><div>{!finished && <span className={"wg-turn-dot wg-seat-"+board.actor}/>}<strong>{finished ? t.finalResult : active.name}</strong></div>
+        {!practice && !finished && <span className={"time-tag"+(seconds<=15?" urgent":"")}><Clock3 size={14}/>{seconds}{t.secUnit}</span>}</div>
       <p className="wg-prompt" role="status">{prompt}</p>
       {opening && !finished && <div className="wg-shapes">{shapes.map(s=><button type="button" key={s} disabled={!myTurn} aria-pressed={shape===s} onClick={()=>setShape(s)}><Piece owner={board.actor} shape={s}/>{shapeName(s)} 말</button>)}</div>}
       <div className="wg-board-frame" style={{"--side":side} as CSSProperties}>
@@ -125,22 +129,21 @@ export function WallTable({view, practice, busy, error, seconds, run, exit, guid
         </div>
       </div>
       {!finished && <div className="wg-controls">{myTurn ? <>
-        {!opening && board.size>2 && <button type="button" className="secondary wg-hammer" disabled={!hammer&&!canUseHammer} aria-pressed={hammer} onClick={()=>{setHammer(!hammer);setFrom(null);resetDestination();}}><Hammer size={15}/>벽 부수기 {board.breakers[board.actor]}회</button>}
-        {(from!==null || to!==null) && <button type="button" className="text-btn" onClick={()=>{setFrom(null);resetDestination();}}><Undo2 size={14}/>다시 선택</button>}
-        <button type="button" className="primary" disabled={!action} onClick={()=>{if(action)run("play",action);}}><Check size={16}/>{opening?"말 놓기":"수 확정"}</button>
-      </> : <span className="wg-wait">{busy?"수를 저장하고 있어요.":"상대의 수가 확정되면 게임판에 표시돼요."}</span>}</div>}
-      {last && <p className="wg-last"><span>직전 수</span>{last}</p>}
+        {!opening && board.size>2 && <button type="button" className="secondary wg-hammer" disabled={!hammer&&!canUseHammer} aria-pressed={hammer} onClick={()=>{setHammer(!hammer);setFrom(null);resetDestination();}}><Hammer size={15}/>{t.breakWall} {board.breakers[board.actor]}</button>}
+        {(from!==null || to!==null) && <button type="button" className="text-btn" onClick={()=>{setFrom(null);resetDestination();}}><Undo2 size={14}/>{t.reselect}</button>}
+        <button type="button" className="primary" disabled={!action} onClick={()=>{if(action)run("play",action);}}><Check size={16}/>{opening?t.placePiece:t.confirmMove}</button>
+      </> : <span className="wg-wait">{t.waitingPlayers}</span>}</div>}
+      {last && <p className="wg-last">{last}</p>}
       <Alert>{error}</Alert>
     </section>
-    <aside className="wg-sidebar"><section className="panel"><PanelTitle icon={<MapIcon/>} end={<span className="panel-meta">{finished?"최종 영역":"현재 단독 영역"}</span>}>영역 점수</PanelTitle>
+    <aside className="wg-sidebar"><section className="panel"><PanelTitle icon={<MapIcon/>} end={<span className="panel-meta">{finished?t.finalResult:t.territoryScore}</span>}>{t.territoryScore}</PanelTitle>
       <ol className="wg-players">{ordered.map(i=>{
         const seat=view.seats[i], rank=ranking.findIndex(r=>r.score===scores[i]&&r.largest===largest[i])+1;
-        return <li key={seat.id} className={!finished&&i===board.actor?"wg-playing":""}><Piece owner={i} shape="round"/><div><strong>{seat.name}{!practice&&seat.id===me.id&&<small>나</small>}</strong><span>
-          {finished?rank+"위 · 최대 영역 "+largest[i]+"칸":colors[i]+(board.size>2?" · 벽 부수기 "+board.breakers[i]+"회":"")}</span></div><b>{opening?"—":scores[i]}<small>칸</small></b></li>;
+        return <li key={seat.id} className={!finished&&i===board.actor?"wg-playing":""}><Piece owner={i} shape="round"/><div><strong>{seat.name}{!practice&&seat.id===me.id&&<small>{t.me}</small>}</strong><span>
+          {finished?formatRank(rank,lang):colors[i]+(board.size>2?" · "+t.breakWall+" "+board.breakers[i]:"")}</span></div><b>{opening?"—":scores[i]}<small>{t.cellsUnit}</small></b></li>;
       })}</ol>
-      <p className="wg-score-tip">벽으로 나뉜 구역에 내 말만 있으면 그 안의 모든 칸이 내 점수예요.</p>
-    </section><button type="button" className="secondary full" onClick={guide}><BookOpen size={16}/>규칙서 열기</button>
-    {finished && <button type="button" className="primary full" disabled={busy||(!practice&&me.ready)} onClick={()=>run("ready")}><Repeat2 size={16}/>{practice?"다시 두기":me.ready?"재대결 대기 중":"같은 멤버로 재대결"}{!practice&&me.ready&&" "+view.seats.filter(s=>s.ready).length+"/"+view.size}<ArrowRight size={15}/></button>}
+    </section><button type="button" className="secondary full" onClick={guide}><BookOpen size={16}/>{t.openRules}</button>
+    {finished && <button type="button" className="primary full" disabled={busy||(!practice&&me.ready)} onClick={()=>run("ready")}><Repeat2 size={16}/>{practice?t.playAgainShort:me.ready?t.waitingRematch:t.rematch}{!practice&&me.ready&&" "+view.seats.filter(s=>s.ready).length+"/"+view.size}<ArrowRight size={15}/></button>}
     </aside></div>
   </main>;
 }

@@ -253,3 +253,16 @@ dialog dt,dialog h3,.manual{color:#ffde7b}
  #atlas .sky .auth-avatar,#atlas .sky .auth-initial{width:22px;height:22px;font-size:12px}
  #atlas .sky .round{min-width:36px;min-height:36px}
 }
+.lang-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lang-grid button{min-height:50px;border-radius:16px;background:#174967;color:#ecfbff;border:1px solid #acebff45;font-size:16px;font-weight:800;cursor:pointer;transition:transform .16s,background .2s}
+.lang-grid button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.lang-grid button.on{background:#ffda58;color:#0b2c43;border-color:#ffef9a;box-shadow:0 3px #bb7028}
+@media(max-width:420px){
+ #atlas .sky{padding:8px 8px 6px;gap:6px 4px}
+ #atlas .sky .crest{font-size:16px}
+ #atlas .sky .crest svg{width:20px;height:20px}
+ #atlas .sky .hub{padding:0 8px 0 5px;font-size:11.5px;min-height:34px}
+ #atlas .sky .auth-pill{padding:0 8px 0 6px;font-size:11.5px;min-height:34px;max-width:96px}
+ #atlas .sky .round{min-width:33px;min-height:33px}
+ #atlas .sky .sky-tools{gap:4px}
+}

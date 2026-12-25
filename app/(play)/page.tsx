@@ -22,6 +22,8 @@ import { startWallTable, playWallTable, wallView } from "@/lib/wall-table";
 import type { WallRoom } from "@/lib/wall-table";
 import { authErrorMessage, fetchAuthMe } from "@/lib/auth-client";
 import type { ClientAuthUser } from "@/lib/auth-client";
+import { gameCopy, UI } from "@/lib/i18n";
+import { useLang } from "@/components/i18n/useLang";
 
 type Session = { code: string; token: string };
 type Packet = { room: GameView; revision: number; now: number };
@@ -59,6 +61,8 @@ async function call(token:string, body:Record<string,unknown>, signal?:AbortSign
 }
 function message(e:unknown) {return e instanceof ApiError||e instanceof Error&&!["TypeError","TimeoutError","AbortError"].includes(e.name)?e.message:"연결이 지연되고 있어요. 인터넷 연결을 확인해 주세요.";}
 export default function Home() {
+  const [lang]=useLang();
+  const t=UI[lang];
   const [game,setGame]=useState<GameId>("heavy13"), [fenceMode,setFenceMode]=useState<FenceMode>(DEFAULT_FENCE), [linkShape,setLinkShape]=useState<number|"random">("random");
   const [upcoming,setUpcoming]=useState<UpcomingId|null>(null);
   const [size,setSize]=useState<PlayerCount>(4), [nickname,setNickname]=useState(""), [invited,setInvited]=useState(""), [resumeCode,setResumeCode]=useState("");
@@ -133,9 +137,9 @@ export default function Home() {
   },[reset,publishLocal]);
   useEffect(()=>{fromUrl();window.addEventListener("popstate",fromUrl);return()=>window.removeEventListener("popstate",fromUrl);},[fromUrl]);
   useEffect(()=>{
-    const name=upcoming ? UPCOMING[upcoming].name : GAMES[game].name;
+    const name=gameCopy(upcoming ?? game, lang).name;
     document.title = view ? name+" · play" : "play";
-  },[game,upcoming,view]);
+  },[game,upcoming,view,lang]);
   useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
   useEffect(()=>{
     if(!session)return;
@@ -166,7 +170,7 @@ export default function Home() {
     const sp=new URLSearchParams(location.search);
     const ae=sp.get("auth_error");
     if(ae){
-      notify(authErrorMessage(ae));
+      notify(authErrorMessage(ae,lang));
       sp.delete("auth_error");
       const qs=sp.toString();
       history.replaceState(history.state,"",location.pathname+(qs?"?"+qs:"")+location.hash);
@@ -178,7 +182,7 @@ export default function Home() {
       save("nickname",res.user.nickname);
     });
     return()=>{active=false;};
-  },[]);
+  },[lang]);
   const visit=(query:string)=>{const url=new URL(location.href);url.search=query;url.hash="";history.pushState(null,"",url.pathname+url.search);window.scrollTo({top:0});};
   const home=()=>{reset();visit("");save("game",game);history.replaceState({lobbyGame:game},"");setResumeCode(saved("last"));};
   function selectLobby(id:LobbyGameId, showNotice=true) {
@@ -186,7 +190,7 @@ export default function Home() {
     if(isGame(id)){setGame(id);setUpcoming(null);setToast("");}
     else {
       setUpcoming(id);
-      if(showNotice)notify(UPCOMING[id].name+" · 준비중입니다");
+      if(showNotice)notify(t.upcomingToast(gameCopy(id,lang).name));
       else setToast("");
     }
     setError("");setConnection("");setGuide(false);save("game",id);
@@ -281,14 +285,14 @@ export default function Home() {
     const inviteUrl=new URL("?room="+view.code+"&game="+view.game,location.href).href;
     if(what==="share"&&typeof navigator!=="undefined"&&typeof navigator.share==="function"){
       try{
-        await navigator.share({title:GAMES[view.game].name+" · play",text:"방 코드 "+view.code+"로 함께 플레이해요!",url:inviteUrl});
+        await navigator.share({title:gameCopy(view.game,lang).name+" · play",text:t.shareText(view.code),url:inviteUrl});
         return;
       }catch(e){
         if(e instanceof Error&&e.name==="AbortError")return;
       }
     }
     const value=what==="code"?view.code:inviteUrl;
-    try{await navigator.clipboard.writeText(value);notify(what==="code"?"방 코드를 복사했어요.":"초대 링크를 복사했어요.");}catch{setCopyText(value);}
+    try{await navigator.clipboard.writeText(value);notify(what==="code"?t.codeCopied:t.linkCopied);}catch{setCopyText(value);}
   }
   async function switchGame(nextGame:GameId){
     if(!session||!view||locked.current)return;
@@ -303,18 +307,18 @@ export default function Home() {
         linkShape:nextGame==="color-link"&&typeof linkShape==="number"?linkShape:undefined,
       });
       accept(packet,session.token);
-      notify("게임을 "+GAMES[nextGame].name+"(으)로 바꿨어요.");
+      notify(t.switchedTo(gameCopy(nextGame,lang).name));
     }catch(e){setError(message(e));}
     finally{locked.current=false;setBusy(false);}
   }
   const askLeave=()=>{if(view)setLeaving(true);else home();};
-  return <><Header inRoom={!!view} guide={view||!upcoming?()=>setGuide(true):undefined} leave={askLeave} authUser={authUser} onAuthUserChange={u=>{setAuthUser(u);setNickname(u.nickname);save("nickname",u.nickname);}} onLogout={()=>{setAuthUser(null);notify("로그아웃했어요.");}}/>
+  return <><Header inRoom={!!view} guide={view||!upcoming?()=>setGuide(true):undefined} leave={askLeave} authUser={authUser} onAuthUserChange={u=>{setAuthUser(u);setNickname(u.nickname);save("nickname",u.nickname);}} onLogout={()=>{setAuthUser(null);notify(t.logoutOk);}}/>
     {view?<Table key={view.code+"-"+view.matchId+"-"+view.round} view={view} practice={isPractice} busy={busy} error={error||connection} clockOffset={offset.current} seconds={Math.max(0,Math.ceil((view.until-now)/1000))} run={act} exit={askLeave} copy={copy} guide={()=>setGuide(true)} switchGame={!isPractice&&!view.solo&&view.host===view.me.id?switchGame:undefined}/>
-    :session&&!connection?<main className="wrap restoring"><LoaderCircle className="spin"/>내 자리로 돌아가는 중…</main>
-    :<Lobby game={game} upcoming={upcoming} fenceMode={fenceMode} setFenceMode={mode=>{setFenceMode(mode);save("fence-mode",String(mode));setError("");}} linkShape={linkShape} setLinkShape={shape=>{setLinkShape(shape);save("link-shape",String(shape));}} select={selectLobby} size={effectiveSize} setSize={n=>{setSize(n);save("size",String(n));}} clear={()=>setError("")} invited={invited} nickname={nickname} busy={busy} error={error||connection} onSubmit={enter} onGuide={()=>setGuide(true)} practice={startPractice} sharedResume={sharedMatch?.game===game?GAMES[game].name+" "+sharedMatch.size+"인 한 기기 대국":""} resumeShared={()=>{if(sharedMatch){visit("?table=shared&game="+sharedMatch.game);fromUrl();}}} resumeCode={resumeCode} resume={()=>{visit("?room="+resumeCode);fromUrl();}}/>}
+    :session&&!connection?<main className="wrap restoring"><LoaderCircle className="spin"/>{t.restoring}</main>
+    :<Lobby game={game} upcoming={upcoming} fenceMode={fenceMode} setFenceMode={mode=>{setFenceMode(mode);save("fence-mode",String(mode));setError("");}} linkShape={linkShape} setLinkShape={shape=>{setLinkShape(shape);save("link-shape",String(shape));}} select={selectLobby} size={effectiveSize} setSize={n=>{setSize(n);save("size",String(n));}} clear={()=>setError("")} invited={invited} nickname={nickname} busy={busy} error={error||connection} onSubmit={enter} onGuide={()=>setGuide(true)} practice={startPractice} sharedResume={sharedMatch?.game===game?GAMES[game].name+" "+sharedMatch.size+"인":""} resumeShared={()=>{if(sharedMatch){visit("?table=shared&game="+sharedMatch.game);fromUrl();}}} resumeCode={resumeCode} resume={()=>{visit("?room="+resumeCode);fromUrl();}}/>}
     {guide&&<Rulebook game={view?.game??game} fenceMode={view?.fenceMode??fenceMode} slots={view?.puzzle?.problem.kind==="secret-code"?view.puzzle.problem.slots??4:5} legacyCode={view?.puzzle?.problem.kind==="secret-code"&&view.puzzle.problem.cards.length!==CODE_ROUNDS[view.round-1]?.cards} classicHeavy={!!view&&view.phase!=="lobby"&&view.riskLane==null} close={()=>setGuide(false)}/>}
-    {leaving&&<Dialog title="게임 로비로 돌아갈까요?" close={()=>setLeaving(false)}><p className="confirm-text">{isPractice&&view?.wall?"방금 확정한 수까지 저장했어요. 같은 탭에서 대국을 이어갈 수 있어요.":isPractice||view?.solo?"이번 연습 게임을 종료합니다.":view?.phase==="lobby"?"내 자리가 비워집니다. 대기 중인 방장은 다음 참가자에게 넘어갑니다.":"같은 브라우저에서 초대 링크를 열면 이 자리로 돌아올 수 있어요."}</p><div className="dialog-actions"><button className="secondary" onClick={()=>setLeaving(false)}>계속 머물기</button><button className="primary" disabled={busy} onClick={leave}>로비로 돌아가기</button></div></Dialog>}
-    {copyText&&<Dialog title="친구에게 공유하기" close={()=>setCopyText("")}><p className="confirm-text">아래 내용을 선택해 복사하세요.</p><input className="copy-value" readOnly value={copyText} onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()} autoFocus/></Dialog>}
+    {leaving&&<Dialog title={t.leaveTitle} close={()=>setLeaving(false)}><p className="confirm-text">{isPractice&&view?.wall?t.leaveSharedDesc:isPractice||view?.solo?t.leaveSoloDesc:view?.phase==="lobby"?t.leaveLobbyDesc:t.leaveActiveDesc}</p><div className="dialog-actions"><button className="secondary" onClick={()=>setLeaving(false)}>{t.stayHere}</button><button className="primary" disabled={busy} onClick={leave}>{t.backToLobby}</button></div></Dialog>}
+    {copyText&&<Dialog title={t.shareTitle} close={()=>setCopyText("")}><p className="confirm-text">{t.shareHint}</p><input className="copy-value" readOnly value={copyText} onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()} autoFocus/></Dialog>}
     {toast&&<div role="status" className="toast">{upcoming?<Clock3 size={15}/>:<Check size={15}/>}{toast}</div>}
   </>;
 }
